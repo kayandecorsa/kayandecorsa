@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al-Kayan Carpentry | Professional ERP & Accounting System</title>
+
+  <!-- Google Fonts: Source Sans Pro & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS & QR Libraries -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <style>
+    :root {
+      --ct-root-font-size: 14.5px;
+      --ct-sidebar-bg: #231f20;
+      --ct-accent: #b8860b;
+      --ct-accent-dark: #8b6508;
+      --ct-gold: #d4af37;
+    }
+
+    html {
+      font-size: var(--ct-root-font-size);
+    }
+
+    body {
+      font-family: 'Source Sans Pro', 'Cairo', sans-serif;
+      background-color: #f4f6f9;
+      color: #212529;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    [dir="rtl"] body {
+      font-family: 'Cairo', 'Source Sans Pro', sans-serif;
+    }
+
+    /* Sidebar Styling */
+    .main-sidebar {
+      background-color: var(--ct-sidebar-bg);
+      color: #c2c7d0;
+      width: 265px;
+      transition: transform 0.3s ease, width 0.3s ease;
+      z-index: 40;
+    }
+
+    .sidebar-collapsed .main-sidebar {
+      width: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .main-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      [dir="rtl"] .main-sidebar {
+        left: auto;
+        right: 0;
+        transform: translateX(100%);
+      }
+      .sidebar-mobile-open .main-sidebar {
+        transform: translateX(0);
+      }
+    }
+
+    .nav-link-item {
+      display: flex;
+      align-items: center;
+      padding: 0.58rem 0.9rem;
+      border-radius: 0.375rem;
+      color: #d1d5db;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .nav-link-item:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-link-item.active {
+      background: linear-gradient(135deg, var(--ct-accent), var(--ct-accent-dark));
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* KPI Small Boxes */
+    .small-box {
+      border-radius: 0.5rem;
+      position: relative;
+      display: block;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .small-box:hover {
+      transform: translateY(-2px);
+    }
+    .small-box .inner {
+      padding: 1.15rem 1.25rem;
+      position: relative;
+      z-index: 2;
+    }
+    .small-box .icon {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 3.4rem;
+      color: rgba(0, 0, 0, 0.16);
+      z-index: 1;
+    }
+    [dir="rtl"] .small-box .icon {
+      right: auto;
+      left: 16px;
+    }
+
+    .ui-color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-block;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+    .ui-color-swatch.active {
+      border-color: #d4af37;
+      transform: scale(1.15);
+    }
+
+    /* A4 Print Rules */
+    #printAreaModal { font-family: Arial, 'Cairo', sans-serif; }
+    #printAreaModal img, #printAreaModal canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printAreaModal, #printAreaModal * {
+        visibility: visible;
+      }
+      #printAreaModal {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ===================================================================== -->
+<!-- 1. LOGIN & PASSWORD RECOVERY OVERLAY                                  -->
+<!-- ===================================================================== -->
+<div id="loginScreenOverlay" class="fixed inset-0 bg-stone-950/95 z-[100] flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-amber-500/40 my-auto">
+    <!-- Branding Header -->
+    <div class="bg-stone-900 px-6 py-5 text-center border-b-4 border-amber-500">
+      <div class="w-16 h-16 mx-auto mb-2.5 rounded-full bg-stone-800 border-2 border-amber-400 flex items-center justify-center shadow-lg">
+        <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 10L50 22V44L32 54L14 44V22L32 10Z" stroke="#d4af37" stroke-width="2.5" fill="#2d241e"/>
+          <path d="M32 10V54M14 22L32 34L50 22M23 40L32 34L41 40" stroke="#f3d06b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="text-xl font-extrabold text-amber-400 tracking-wider">AL-KAYAN CARPENTRY</h1>
+      <p class="text-sm font-bold text-white mt-0.5">ورشة الكيان للنجارة والديكور</p>
+      <p class="text-xs text-gray-300 mt-1" style="font-family: 'Cairo', sans-serif;">سافٹ ویئر کھولنے کے لیے یوزر نیم اور پاس ورڈ درج کریں</p>
+    </div>
+
+    <!-- Standard Login Form -->
+    <form id="loginFormPanel" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+      <div id="loginErrorBox" class="hidden bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold px-3 py-2.5 rounded-lg text-center space-y-1.5" style="font-family: 'Cairo', sans-serif;">
+        <div>غلط یوزر نیم یا پاس ورڈ! براہِ کرم دوبارہ کوشش کریں۔</div>
+        <button type="button" onclick="openRecoveryPanel()" class="underline text-rose-900 hover:text-black font-extrabold">
+          پاس ورڈ بھول گئے؟ PIN کوڈ یا ای میل سے ری سیٹ کریں
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Username / یوزر نیم</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fas fa-user"></i></span>
+          <input type="text" id="loginUsernameInput" required autocomplete="username" placeholder="Enter Username..."
+            class="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-amber-600">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password / پاس ورڈ</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fas fa-lock"></i></span>
+          <input type="password" id="loginPasswordInput" required autocomplete="current-password" placeholder="Enter Password..."
+            class="w-full border border-gray-300 rounded-lg pl-9 pr-10 py-2.5 text-sm font-semibold focus:outline-none focus:border-amber-600">
+          <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-700">
+            <i id="loginEyeIcon" class="fas fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg shadow-md transition flex items-center justify-center gap-2">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Login / داخل ہوں</span>
+      </button>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="openRecoveryPanel()" class="text-xs font-bold text-amber-800 hover:underline" style="font-family: 'Cairo', sans-serif;">
+          <i class="fas fa-key mr-1"></i> Forgot Password? / پاس ورڈ بھول گئے؟
+        </button>
+      </div>
+
+      <!-- Subtle First-Time Helper Note -->
+      <div id="defaultLoginHint" class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-center text-xs text-amber-900">
+        <span class="font-bold">Default Setup:</span> Username: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold">silverwoodpk</code> | Password: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold">1234</code>
+      </div>
+    </form>
+
+    <!-- Password Recovery Panel (PIN + Email Reset) -->
+    <div id="recoveryPanel" class="hidden p-6 space-y-4 bg-stone-50">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-sm text-stone-900"><i class="fas fa-shield-alt text-amber-600 mr-1.5"></i> Password Recovery (ری سیٹ)</h3>
+        <button type="button" onclick="closeRecoveryPanel()" class="text-xs text-gray-500 hover:text-black font-bold">← Back to Login</button>
+      </div>
+
+      <p class="text-xs text-gray-600 leading-relaxed" style="font-family: 'Cairo', sans-serif;">
+        اپنی ریکوری آئی ڈی (<code class="font-mono font-bold">silverwoodpk</code>)، رجسٹرڈ موبائل (<code class="font-mono font-bold">0548104955</code>) یا ای میل (<code class="font-mono font-bold">kayandecorsa@gmail.com</code>) درج کر کے 6 ہندسوں کا PIN حاصل کریں۔
+      </p>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">Recovery ID / Mobile / Email</label>
+        <input type="text" id="recoveryIdentifierInput" placeholder="silverwoodpk or 0548104955 or email"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white font-semibold">
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="generateRecoveryPin()" class="bg-stone-800 hover:bg-stone-900 text-amber-400 font-bold py-2 px-3 rounded-lg text-xs shadow">
+          <i class="fas fa-mobile-alt mr-1"></i> Generate Recovery PIN
+        </button>
+        <button type="button" onclick="sendRecoveryEmailLink()" class="bg-sky-700 hover:bg-sky-800 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
+          <i class="fas fa-envelope mr-1"></i> Send Reset Mail
+        </button>
+      </div>
+
+      <!-- On-Screen 6-Digit PIN Display Box -->
+      <div id="generatedPinDisplayBox" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-lg p-3 text-center space-y-1">
+        <div class="text-[11px] font-bold text-emerald-800 uppercase">Your 6-Digit Recovery PIN (آپ کا خفیہ پن کوڈ)</div>
+        <div id="generatedPinCodeText" class="text-2xl font-mono font-extrabold tracking-widest text-emerald-950">------</div>
+        <div class="text-[11px] text-emerald-700" style="font-family: 'Cairo', sans-serif;">نیچے یہ PIN اور اپنا نیا پاس ورڈ درج کر کے محفوظ کریں</div>
+      </div>
+
+      <!-- Verify PIN & Set New Password -->
+      <div id="pinVerifyResetSection" class="hidden space-y-2.5 pt-2 border-t border-gray-200">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Enter 6-Digit PIN</label>
+            <input type="text" id="verifyPinInput" maxlength="6" placeholder="123456" class="w-full border rounded-lg px-3 py-2 text-sm font-mono font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">New Password / نیا پاس ورڈ</label>
+            <input type="text" id="recoveryNewPasswordInput" placeholder="New password..." class="w-full border rounded-lg px-3 py-2 text-sm font-bold bg-white">
+          </div>
+        </div>
+        <button type="button" onclick="completePinPasswordReset()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-sm shadow">
+          <i class="fas fa-check-circle mr-1"></i> Verify PIN & Save New Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 2. MAIN APPLICATION SHELL                                             -->
+<!-- ===================================================================== -->
+<div id="mobileBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+<div class="hidden min-h-screen" id="appWrapper">
+  <!-- MAIN SIDEBAR -->
+  <aside class="main-sidebar flex-shrink-0 flex flex-col shadow-xl">
+    <!-- Brand Logo -->
+    <a href="#" onclick="navigateTo('dashboard'); return false;" class="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
+      <svg class="w-10 h-10 flex-shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="30" fill="#1a1617" stroke="#d4af37" stroke-width="2.5"/>
+        <path d="M32 12L48 24V44L32 52L16 44V24L32 12Z" stroke="#d4af37" stroke-width="2" fill="#2d241e"/>
+        <path d="M32 12V52M16 24L32 34L48 24M24 39L32 34L40 39" stroke="#f3d06b" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div class="leading-tight">
+        <span class="block text-white font-bold tracking-wide text-base">AL-KAYAN</span>
+        <span class="block text-amber-400 text-xs font-semibold tracking-wider">CARPENTRY & DECOR</span>
+      </div>
+    </a>
+
+    <!-- Sidebar Content -->
+    <div class="flex-1 overflow-y-auto px-3 py-4">
+      <div class="pb-3 mb-3 border-b border-white/10 px-2">
+        <div class="text-xs text-gray-400 italic" data-i18n="welcome">Welcome</div>
+        <div class="text-sm font-bold text-white truncate">ورشة الكيان للنجارة والديكور</div>
+        <div class="text-[11px] text-amber-400/90 mt-0.5">CR: 201233343 | Al Khobar</div>
+      </div>
+
+      <!-- Sidebar Search -->
+      <div class="mb-4">
+        <div class="relative flex items-center">
+          <input id="menuSearchInput" type="text" onkeyup="filterMenu()" placeholder="Search Menu..." data-i18n-placeholder="searchMenu"
+            class="w-full bg-white/10 text-white placeholder-gray-400 text-sm rounded-md pl-3 pr-8 py-1.5 border border-white/15 focus:outline-none focus:border-amber-400">
+          <button type="button" onclick="clearMenuSearch()" class="absolute right-2 text-gray-400 hover:text-white">
+            <i class="fas fa-times text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="space-y-4" id="sidebarNav">
+        <div>
+          <a onclick="navigateTo('dashboard')" data-route="dashboard" class="nav-link-item active">
+            <i class="fas fa-tachometer-alt w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i>
+            <span data-i18n="dashboard">Dashboard</span>
+          </a>
+        </div>
+
+        <!-- Masters -->
+        <div class="menu-group">
+          <div class="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400/80 flex items-center justify-between">
+            <span data-i18n="masters">Masters</span>
+            <i class="fas fa-th text-[10px]"></i>
+          </div>
+          <ul class="space-y-1">
+            <li><a onclick="navigateTo('company-profile')" data-route="company-profile" class="nav-link-item"><i class="fas fa-building w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="companyProfile">Company Profile</span></a></li>
+            <li><a onclick="navigateTo('customers')" data-route="customers" class="nav-link-item"><i class="fas fa-users w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="customerMaster">Customers (عنوان الوطني)</span></a></li>
+            <li><a onclick="navigateTo('items')" data-route="items" class="nav-link-item"><i class="fas fa-couch w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="itemMaster">Item Catalog</span></a></li>
+            <li><a onclick="navigateTo('projects')" data-route="projects" class="nav-link-item"><i class="fas fa-hammer w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="projectMaster">Project Master</span></a></li>
+            <li><a onclick="navigateTo('daily-sheet')" data-route="daily-sheet" class="nav-link-item"><i class="fas fa-clipboard-list w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="dailySheet">Daily Workshop Sheet</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Sales -->
+        <div class="menu-group">
+          <div class="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400/80 flex items-center justify-between">
+            <span data-i18n="sales">Sales & Docs</span>
+            <i class="fas fa-hand-holding-usd text-[10px]"></i>
+          </div>
+          <ul class="space-y-1">
+            <li><a onclick="navigateTo('quotations')" data-route="quotations" class="nav-link-item"><i class="fas fa-file-signature w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="quotation">Quotation (کوٹیشن)</span></a></li>
+            <li><a onclick="navigateTo('delivery-notes')" data-route="delivery-notes" class="nav-link-item"><i class="fas fa-truck-loading w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="deliveryNote">Delivery Note (ڈیلیوری نوٹ)</span></a></li>
+            <li><a onclick="navigateTo('tax-invoices')" data-route="tax-invoices" class="nav-link-item"><i class="fas fa-file-invoice-dollar w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="taxInvoice">Tax Invoice (15% VAT)</span></a></li>
+            <li><a onclick="navigateTo('simplified-invoices')" data-route="simplified-invoices" class="nav-link-item"><i class="fas fa-file-invoice w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="simplifiedInvoice">Simplified Invoice</span></a></li>
+            <li><a onclick="navigateTo('proforma-invoices')" data-route="proforma-invoices" class="nav-link-item"><i class="fas fa-file-alt w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="proformaInvoice">Proforma Invoice</span></a></li>
+            <li><a onclick="navigateTo('receipts')" data-route="receipts" class="nav-link-item"><i class="fas fa-receipt w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="generateReceipt">Payment Receipts</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Purchase & QR Scanner -->
+        <div class="menu-group">
+          <div class="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400/80 flex items-center justify-between">
+            <span data-i18n="purchase">Purchase & QR Scanner</span>
+            <i class="fas fa-qrcode text-[10px]"></i>
+          </div>
+          <ul class="space-y-1">
+            <li><a onclick="navigateTo('purchases')" data-route="purchases" class="nav-link-item"><i class="fas fa-barcode w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0 text-amber-400"></i><span data-i18n="purchaseInvoice">Purchases & QR Scanner</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Reports & Security -->
+        <div class="menu-group">
+          <div class="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400/80 flex items-center justify-between">
+            <span data-i18n="reports">Reports & Security</span>
+            <i class="fas fa-chart-pie text-[10px]"></i>
+          </div>
+          <ul class="space-y-1">
+            <li><a onclick="navigateTo('summarised-report')" data-route="summarised-report" class="nav-link-item"><i class="fas fa-file-contract w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="summarisedReport">ZATCA VAT & Sales Report</span></a></li>
+            <li><a onclick="navigateTo('receivable-report')" data-route="receivable-report" class="nav-link-item"><i class="fas fa-hand-holding-heart w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="receivableReport">Receivable Report</span></a></li>
+            <li><a onclick="navigateTo('payable-report')" data-route="payable-report" class="nav-link-item"><i class="fas fa-money-check-alt w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0"></i><span data-i18n="payableReport">Payable Report</span></a></li>
+            <li><a onclick="navigateTo('login-settings')" data-route="login-settings" class="nav-link-item"><i class="fas fa-user-shield w-5 text-center mr-2.5 rtl:ml-2.5 rtl:mr-0 text-amber-400"></i><span>Login & Security</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Backup & Logout -->
+    <div class="p-3 border-t border-white/10 bg-black/20 space-y-2">
+      <button onclick="exportBackupJSON()" class="w-full py-2 px-3 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <i class="fas fa-download"></i>
+        <span data-i18n="backupData">Export / Backup Data</span>
+      </button>
+      <button onclick="logoutUser()" class="w-full py-1.5 px-3 rounded bg-stone-800 hover:bg-rose-700 text-gray-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout / Lock Screen</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- TOP NAVBAR -->
+    <header class="bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button onclick="toggleSidebar()" class="p-2 rounded hover:bg-gray-100 text-gray-600 focus:outline-none" title="Toggle Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <button onclick="openQuotationEditor()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm">
+          + Quotation
+        </button>
+        <button onclick="openDeliveryNoteEditor()" class="bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-bold px-3 py-1.5 rounded shadow-sm">
+          + Delivery Note
+        </button>
+        <button onclick="openStandardInvoiceEditor('Tax Invoice')" class="hidden sm:inline-block bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm">
+          + Tax Invoice
+        </button>
+        <button onclick="navigateTo('purchases'); setTimeout(() => focusHardwareScannerInput(), 150);" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm flex items-center gap-1.5">
+          <i class="fas fa-qrcode"></i>
+          <span>QR Scanner</span>
+        </button>
+      </div>
+
+      <!-- Right Controls: Restore, Language, Display Settings, Logout -->
+      <div class="flex items-center gap-2">
+        <label class="cursor-pointer text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded border border-gray-300 flex items-center gap-1.5" title="Restore Backup JSON">
+          <i class="fas fa-upload text-amber-600"></i>
+          <span class="hidden sm:inline" data-i18n="importData">Restore</span>
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+        </label>
+
+        <!-- Language Dropdown -->
+        <div class="relative">
+          <button onclick="toggleDropdown('langDropdown')" class="px-2.5 py-1.5 rounded hover:bg-gray-100 text-xs sm:text-sm font-medium text-gray-700 flex items-center gap-1.5 border border-gray-200">
+            <i class="fas fa-language text-amber-600"></i>
+            <span id="currentLangLabel">English</span>
+            <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
+          </button>
+          <div id="langDropdown" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-1.5 w-36 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+            <button onclick="setLanguage('en')" class="w-full text-left rtl:text-right px-3 py-1.5 text-sm hover:bg-amber-50 font-semibold text-amber-700">English</button>
+            <button onclick="setLanguage('ar')" class="w-full text-left rtl:text-right px-3 py-1.5 text-sm hover:bg-amber-50 text-gray-700 font-semibold">عربي / اردو</button>
+          </div>
+        </div>
+
+        <!-- Display Settings Dropdown -->
+        <div class="relative">
+          <button onclick="toggleDropdown('settingsDropdown')" class="p-2 rounded hover:bg-gray-100 text-gray-600 border border-gray-200" title="Display Settings">
+            <i class="fas fa-sliders-h"></i>
+          </button>
+          <div id="settingsDropdown" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-1.5 w-52 bg-white rounded-md shadow-lg border border-gray-200 p-3 z-50">
+            <div class="text-xs font-bold text-gray-500 uppercase mb-2" data-i18n="sidebarColor">Sidebar Color</div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span onclick="setSidebarColor('#231f20', this)" class="ui-color-swatch active" style="background-color:#231f20;" title="Dark Wood"></span>
+              <span onclick="setSidebarColor('#1e3a8a', this)" class="ui-color-swatch" style="background-color:#1e3a8a;" title="Navy Blue"></span>
+              <span onclick="setSidebarColor('#312e81', this)" class="ui-color-swatch" style="background-color:#312e81;" title="Indigo"></span>
+              <span onclick="setSidebarColor('#0f172a', this)" class="ui-color-swatch" style="background-color:#0f172a;" title="Slate"></span>
+            </div>
+            <div class="border-t border-gray-100 my-2"></div>
+            <div class="text-xs font-bold text-gray-500 uppercase mb-2" data-i18n="fontSize">Font Size</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setFontSize('16px', this)" class="font-size-btn py-1 border rounded text-base font-semibold hover:bg-gray-50">Aa</button>
+              <button onclick="setFontSize('14.5px', this)" class="font-size-btn py-1 border rounded text-sm font-semibold bg-amber-50 border-amber-500 text-amber-800">Aa</button>
+              <button onclick="setFontSize('13px', this)" class="font-size-btn py-1 border rounded text-xs font-semibold hover:bg-gray-50">Aa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5" title="Logout">
+          <i class="fas fa-sign-out-alt"></i>
+          <span class="hidden md:inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEW CONTAINER -->
+    <main id="mainContent" class="flex-1 p-4 sm:p-6"></main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-gray-200 px-6 py-3 text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div><strong class="text-gray-700">Al-Kayan Carpentry (ورشة الكيان للنجارة والديكور)</strong> — Al Thuqbah Industrial Area, Al Khobar, KSA</div>
+      <div>CR: <span class="font-semibold text-gray-700">201233343</span> | VAT: <span class="font-semibold text-gray-700">300415937900003</span></div>
+    </footer>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toastNotification" class="fixed bottom-5 right-5 rtl:right-auto rtl:left-5 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-xl text-sm flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-[120]">
+  <i class="fas fa-check-circle text-amber-400"></i>
+  <span id="toastMessage">Saved successfully!</span>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 3. SINGLE-PAGE FULL-LINE EDITABLE QUOTATION MODAL (2027 FORMAT)        -->
+<!-- ===================================================================== -->
+<div id="quotationEditorModal" class="fixed inset-0 bg-black/65 hidden items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-file-signature text-amber-400"></i>
+        <h3 id="quoteModalHeading" class="text-base sm:text-lg font-bold">Quotation Editor (2027 Format — Every Line Editable)</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearQuotationEditableFields()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded">
+          <i class="fas fa-eraser mr-1"></i> Clear All Fields
+        </button>
+        <button onclick="closeModal('quotationEditorModal')" class="text-gray-300 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 text-sm">
+      <input type="hidden" id="quoteEditId">
+
+      <!-- Top Company Header & Client Block -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/60 p-4 rounded-lg border border-amber-200">
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase text-amber-900">Company Top Header Lines</div>
+          <input type="text" id="qCompName" class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" placeholder="AL KAYAN CARPENTRY">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qCompEmail" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="kayandecorsa@gmail.com">
+            <input type="text" id="qCompMob" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Mob: 0548104955">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qCompCr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="CR-201233343">
+            <input type="text" id="qCompVat" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="VAT: 300415937900003">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qCompAddr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Al Thuqbah Industrial Al khobar">
+            <input type="text" id="qCompAc" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="AC NO: SA7110000001400004102400">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase text-stone-900">Customer & File Details</div>
+          <input type="text" id="qCustomerName" list="customerDatalist" onchange="autoFillQuoteCustomer()" class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" placeholder="Customer Name (e.g. ابراهيم الجاسم)">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qFileNumber" class="w-full border rounded px-2.5 py-1.5 font-mono font-bold bg-white" placeholder="file-Q1075">
+            <input type="text" id="qDateText" class="w-full border rounded px-2.5 py-1.5 bg-white" placeholder="Date - 12/12/2026">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qClientCr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="CR-2051222611">
+            <input type="text" id="qClientVat" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="VAT NO-...">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="qClientMob" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="MOB #05...">
+            <input type="text" id="qDocTitleLabel" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-bold" placeholder="Quotation">
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Item Lines -->
+      <div class="border border-gray-200 rounded-lg overflow-hidden">
+        <div class="bg-stone-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase">Quotation Item Description Lines</span>
+          <div class="flex items-center gap-2">
+            <select id="qCatalogPick" onchange="addItemToQuoteLines()" class="text-xs border rounded px-2 py-1 text-gray-900 bg-white max-w-[220px]">
+              <option value="">+ Quick Add from Catalog...</option>
+            </select>
+            <button type="button" onclick="addQuoteLine()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded">
+              + Add Line
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-gray-100 text-gray-700 uppercase">
+              <tr>
+                <th class="py-2 px-3 text-left">Item Description / Specification Line</th>
+                <th class="py-2 px-2 text-center w-24">QTY</th>
+                <th class="py-2 px-2 text-right w-28">PRICE</th>
+                <th class="py-2 px-2 text-right w-32">Amount</th>
+                <th class="py-2 px-2 text-center w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="quoteLinesTbody" class="divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Totals, Received, Balance & Words -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-2.5">
+          <div class="text-xs font-bold uppercase text-gray-700">Payment, Balance & Words</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600">Received Amount (SR)</label>
+              <input type="number" step="0.01" id="qReceivedAmount" oninput="recalcQuoteSummary()" class="w-full border rounded px-2.5 py-1.5 bg-white font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600">Balance Amount (SR)</label>
+              <input type="text" id="qBalanceAmount" readonly class="w-full border rounded px-2.5 py-1.5 bg-amber-50 font-extrabold text-rose-700">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Total Amount in Words</label>
+            <input type="text" id="qAmountWords" class="w-full border rounded px-2.5 py-1.5 bg-white font-semibold" placeholder="e.g. eighty-seven thousand seven hundred sixty-eight riyals">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Note Line</label>
+            <input type="text" id="qNoteLine" class="w-full border rounded px-2.5 py-1.5 bg-white" placeholder="This work does not include any extra equipment.">
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 p-4 rounded-lg border border-amber-200 space-y-2">
+          <div class="flex justify-between">
+            <span class="font-semibold text-gray-700">Subtotal:</span>
+            <span id="qSubtotalDisplay" class="font-bold">0.00 SR</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
+              <input type="checkbox" id="qApplyVat" checked onchange="recalcQuoteSummary()">
+              <span>VAT (15%):</span>
+            </label>
+            <span id="qVatDisplay" class="font-bold">0.00 SR</span>
+          </div>
+          <div class="border-t border-amber-300 pt-2 flex justify-between text-base">
+            <span class="font-extrabold text-stone-900">Total Estimated Amount:</span>
+            <span id="qGrandTotalDisplay" class="font-extrabold text-amber-800">0.00 SR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Terms & Conditions -->
+      <div class="bg-white p-4 rounded-lg border border-gray-300 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase text-stone-900">Terms & Conditions (Editable Lines)</span>
+          <button type="button" onclick="addQuoteTermLine()" class="text-xs bg-stone-800 hover:bg-stone-700 text-amber-400 font-bold px-2.5 py-1 rounded">
+            + Add Term Line
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Payment Term</label>
+            <input type="text" id="qPaymentTerm" class="w-full border rounded px-2.5 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Duration Of Work</label>
+            <input type="text" id="qDurationTerm" class="w-full border rounded px-2.5 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Workplace</label>
+            <input type="text" id="qWorkplaceTerm" class="w-full border rounded px-2.5 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Warranty</label>
+            <input type="text" id="qWarrantyTerm" class="w-full border rounded px-2.5 py-1.5 text-xs">
+          </div>
+        </div>
+
+        <div id="qExtraTermsList" class="space-y-1.5 pt-1"></div>
+      </div>
+    </div>
+
+    <div class="px-6 py-3.5 bg-gray-50 border-t flex items-center justify-end gap-3">
+      <button type="button" onclick="closeModal('quotationEditorModal')" class="px-4 py-2 rounded-md border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-100">Cancel</button>
+      <button type="button" onclick="saveQuotationDocument()" class="px-5 py-2 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow">
+        <i class="fas fa-save mr-1.5"></i> Save Quotation
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 4. SINGLE-PAGE FULL-LINE EDITABLE DELIVERY NOTE MODAL (20DOOR FORMAT)  -->
+<!-- ===================================================================== -->
+<div id="deliveryEditorModal" class="fixed inset-0 bg-black/65 hidden items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-truck-loading text-amber-400"></i>
+        <h3 id="dnModalHeading" class="text-base sm:text-lg font-bold">Delivery Note Editor (20DOOR Format — Every Line Editable)</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearDeliveryEditableFields()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded">
+          <i class="fas fa-eraser mr-1"></i> Clear All Fields
+        </button>
+        <button onclick="closeModal('deliveryEditorModal')" class="text-gray-300 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 text-sm">
+      <input type="hidden" id="dnEditId">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-lg border border-gray-200">
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase text-stone-900">Company Header Lines</div>
+          <input type="text" id="dnCompName" class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" placeholder="ALKAYANN">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnCompEmail" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="kayandecorsa@gmail.com">
+            <input type="text" id="dnCompMob" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Mob: 054-8104955">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnCompCr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="CR-2051233343">
+            <input type="text" id="dnCompVat" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="VAT: 300415937900003">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnCompAddr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Al Thuqbah Industrial Al khobar">
+            <input type="text" id="dnCompAc" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="AC: SA7110000001400004102400">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase text-amber-900">Client Details & Order Info</div>
+          <input type="text" id="dnClientName" list="customerDatalist" onchange="autoFillDnCustomer()" class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" placeholder="Client Name (e.g. شركه براك المحدودة)">
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="dnClientCr" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="CR-2051222611">
+            <input type="text" id="dnClientVat" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="VAT No: 310238271500003">
+            <input type="text" id="dnClientMob" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="MOB # 059-892-2044">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnDate" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Date: 10/12/2025">
+            <input type="text" id="dnOrderNo" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="Order#: [PO/Qf-0788]">
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="dnInvDate" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Invoice Date-14/10/2026">
+            <input type="text" id="dnInvNo" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-mono" placeholder="Invoice No -68">
+            <input type="text" id="dnOrderDate" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Order Date-23-06-25">
+          </div>
+          <input type="text" id="dnDeliveryLocation" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-semibold" placeholder="Delivery Location -Safwa">
+        </div>
+      </div>
+
+      <!-- Editable Goods Table -->
+      <div class="border border-gray-200 rounded-lg overflow-hidden">
+        <div class="bg-stone-800 text-white px-4 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase">Description of Goods</span>
+          <button type="button" onclick="addDnLine()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded">
+            + Add Goods Line
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-gray-100 text-gray-700 uppercase">
+              <tr>
+                <th class="py-2 px-3 text-left">Description of Goods</th>
+                <th class="py-2 px-2 text-right w-28">Price</th>
+                <th class="py-2 px-2 text-center w-28">Quantity</th>
+                <th class="py-2 px-2 text-center w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="dnLinesTbody" class="divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Completion Notice, Total Doors & Receivers Details -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/50 p-4 rounded-lg border border-amber-200">
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Completion Notice Line</label>
+            <input type="text" id="dnFinishNote" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="I JUST WANTED TO LET YOU KNOW THAT ALL WORK HAS BEEN FINISHED AS ORDERED.">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600">Total Doors Label</label>
+              <input type="text" id="dnTotalLabel" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-bold" placeholder="Total Doors">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600">Total Doors Count</label>
+              <input type="text" id="dnTotalCount" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-extrabold" placeholder="20">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600">Acceptance Line</label>
+            <input type="text" id="dnAcceptLine" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Received the goods in proper condition and in accordance with the terms of the PO">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase text-stone-900">Receivers Details</div>
+          <input type="text" id="dnReceiverTitle" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs font-bold" placeholder="ACCEPT AND SIGN IT. Receivers Details">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnReceiverName" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Name">
+            <input type="text" id="dnReceiverDate" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Date">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="dnReceiverMobile" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Mobile">
+            <input type="text" id="dnReceiverStamp" class="w-full border rounded px-2.5 py-1.5 bg-white text-xs" placeholder="Stamp & sing.">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 py-3.5 bg-gray-50 border-t flex items-center justify-end gap-3">
+      <button type="button" onclick="closeModal('deliveryEditorModal')" class="px-4 py-2 rounded-md border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-100">Cancel</button>
+      <button type="button" onclick="saveDeliveryNoteDocument()" class="px-5 py-2 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow">
+        <i class="fas fa-save mr-1.5"></i> Save Delivery Note
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 5. STANDARD INVOICES MODAL (TAX, SIMPLIFIED, PROFORMA WITH ZATCA QR)  -->
+<!-- ===================================================================== -->
+<div id="stdDocCreatorModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 sm:p-6 z-50 overflow-y-auto">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
+      <h3 id="stdDocTitle" class="text-lg font-bold">Create Invoice</h3>
+      <button onclick="closeModal('stdDocCreatorModal')" class="text-gray-300 hover:text-white text-xl">&times;</button>
+    </div>
+    <div class="p-6 overflow-y-auto space-y-4 flex-1 text-sm">
+      <input type="hidden" id="stdEditId">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Invoice Type</label>
+          <select id="stdTypeInput" class="w-full border rounded px-3 py-2 font-semibold">
+            <option value="Tax Invoice">Tax Invoice (15% VAT)</option>
+            <option value="Simplified Invoice">Simplified Invoice</option>
+            <option value="Proforma Invoice">Proforma Invoice</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Invoice No.</label>
+          <input type="text" id="stdNumberInput" class="w-full border rounded px-3 py-2 font-mono font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Date</label>
+          <input type="date" id="stdDateInput" class="w-full border rounded px-3 py-2">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Customer Name (Auto-fills National Address)</label>
+          <input type="text" id="stdCustomerInput" list="customerDatalist" onchange="autoFillStdCustomer()" class="w-full border rounded px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Paid Amount (SAR)</label>
+          <input type="number" step="0.01" id="stdPaidInput" value="0" class="w-full border rounded px-3 py-2">
+        </div>
+      </div>
+
+      <!-- Saudi National Address Billing Snapshot -->
+      <div class="bg-gray-50 p-3.5 rounded-lg border border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div><label class="block font-bold text-gray-600 mb-0.5">Phone</label><input id="stdCustPhone" class="w-full border rounded px-2 py-1 bg-white"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">VAT No.</label><input id="stdCustVat" class="w-full border rounded px-2 py-1 bg-white font-mono"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">CR No.</label><input id="stdCustCr" class="w-full border rounded px-2 py-1 bg-white font-mono"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">City (المدينة)</label><input id="stdCustCity" class="w-full border rounded px-2 py-1 bg-white"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">District (الحي)</label><input id="stdCustDistrict" class="w-full border rounded px-2 py-1 bg-white"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">Street (الشارع)</label><input id="stdCustStreet" class="w-full border rounded px-2 py-1 bg-white"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">Building (رقم المبنى)</label><input id="stdCustBuilding" class="w-full border rounded px-2 py-1 bg-white"></div>
+        <div><label class="block font-bold text-gray-600 mb-0.5">Postal / Add. No.</label><input id="stdCustPostal" class="w-full border rounded px-2 py-1 bg-white"></div>
+      </div>
+
+      <div class="border rounded-lg overflow-hidden">
+        <div class="bg-gray-100 px-4 py-2 flex justify-between items-center">
+          <span class="text-xs font-bold uppercase text-gray-700">Invoice Line Items</span>
+          <button type="button" onclick="addStdLine()" class="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded">+ Add Row</button>
+        </div>
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs uppercase border-b">
+            <tr>
+              <th class="py-2 px-3 text-left">Description</th>
+              <th class="py-2 px-2 text-center w-24">QTY</th>
+              <th class="py-2 px-2 text-right w-28">Price</th>
+              <th class="py-2 px-2 text-right w-32">Amount</th>
+              <th class="py-2 px-2 w-10"></th>
+            </tr>
+          </thead>
+          <tbody id="stdLinesTbody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-end">
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 w-72 space-y-1 text-sm">
+          <div class="flex justify-between"><span>Subtotal:</span><span id="stdSub" class="font-bold">0.00 SR</span></div>
+          <div class="flex justify-between"><span>VAT (15%):</span><span id="stdVat" class="font-bold">0.00 SR</span></div>
+          <div class="flex justify-between font-extrabold text-amber-800 border-t pt-1"><span>Total:</span><span id="stdTotal">0.00 SR</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="px-6 py-3.5 bg-gray-50 border-t flex justify-end gap-3">
+      <button onclick="closeModal('stdDocCreatorModal')" class="px-4 py-2 border rounded text-sm">Cancel</button>
+      <button onclick="saveStandardInvoice()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded text-sm font-bold">Save Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 6. A4 PRINT PREVIEW MODAL                                             -->
+<!-- ===================================================================== -->
+<div id="printPreviewWrapper" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-6 z-50 overflow-y-auto">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3 bg-stone-900 text-white flex items-center justify-between no-print">
+      <span class="font-bold text-sm flex items-center gap-2"><i class="fas fa-print text-amber-400"></i> A4 Print Preview — Al-Kayan Carpentry</span>
+      <div class="flex items-center gap-2">
+        <button onclick="window.print()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+          <i class="fas fa-print"></i> Print / Save PDF (A4)
+        </button>
+        <button onclick="shareCurrentDocumentWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+          <i class="fab fa-whatsapp"></i> WhatsApp
+        </button>
+        <button onclick="closeModal('printPreviewWrapper')" class="text-gray-300 hover:text-white text-xl px-2">&times;</button>
+      </div>
+    </div>
+    <div class="overflow-y-auto p-4 sm:p-8 bg-gray-200 flex-1">
+      <div id="printAreaModal" class="bg-white mx-auto shadow-md p-6 sm:p-8 max-w-[210mm] text-gray-900"></div>
+    </div>
+  </div>
+</div>
+
+<datalist id="customerDatalist"></datalist>
+
+<script>
+  // =========================================================================
+  // 1. AUTHENTICATION, RECOVERY PIN & EMAIL RESET
+  // =========================================================================
+  const AUTH_STORAGE_KEY = 'alkayan_auth_pro_v2';
+  const STORAGE_KEY = 'alkayan_erp_pro_v2';
+  let activeRecoveryPin = null;
+
+  function getStoredAuth() {
+    try {
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.username && parsed.password) return parsed;
+      }
+    } catch (e) {}
+    return {
+      username: 'silverwoodpk',
+      password: '1234',
+      recoveryId: 'silverwoodpk',
+      recoveryMobile: '0548104955',
+      recoveryEmail: 'kayandecorsa@gmail.com',
+      isCustom: false
+    };
+  }
+
+  function saveStoredAuth(data) {
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginUsernameInput').value.trim();
+    const p = document.getElementById('loginPasswordInput').value;
+    const auth = getStoredAuth();
+
+    if (u === auth.username && p === auth.password) {
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('loginScreenOverlay').classList.add('hidden');
+      const wrapper = document.getElementById('appWrapper');
+      wrapper.classList.remove('hidden');
+      wrapper.classList.add('flex');
+      renderCurrentView();
+      showToast(`خوش آمدید، ${auth.username}!`);
+    } else {
+      document.getElementById('loginErrorBox').classList.remove('hidden');
+    }
+  }
+
+  function toggleLoginPasswordVisibility() {
+    const input = document.getElementById('loginPasswordInput');
+    const icon = document.getElementById('loginEyeIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  function openRecoveryPanel() {
+    document.getElementById('loginFormPanel').classList.add('hidden');
+    document.getElementById('recoveryPanel').classList.remove('hidden');
+  }
+
+  function closeRecoveryPanel() {
+    document.getElementById('recoveryPanel').classList.add('hidden');
+    document.getElementById('loginFormPanel').classList.remove('hidden');
+  }
+
+  function generateRecoveryPin() {
+    const input = document.getElementById('recoveryIdentifierInput').value.trim().toLowerCase();
+    const auth = getStoredAuth();
+    const validMatches = [
+      auth.username.toLowerCase(),
+      (auth.recoveryId || 'silverwoodpk').toLowerCase(),
+      (auth.recoveryMobile || '0548104955').replace(/\D/g, ''),
+      (auth.recoveryEmail || 'kayandecorsa@gmail.com').toLowerCase()
+    ];
+    const cleanInputDigits = input.replace(/\D/g, '');
+
+    if (!input || (!validMatches.includes(input) && (!cleanInputDigits || !validMatches.includes(cleanInputDigits)))) {
+      showToast('براہِ کرم درست ریکوری آئی ڈی (silverwoodpk)، موبائل نمبر یا ای میل درج کریں۔');
+      return;
+    }
+
+    activeRecoveryPin = String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById('generatedPinCodeText').textContent = activeRecoveryPin;
+    document.getElementById('generatedPinDisplayBox').classList.remove('hidden');
+    document.getElementById('pinVerifyResetSection').classList.remove('hidden');
+    showToast(`Recovery PIN ${activeRecoveryPin} generated!`);
+  }
+
+  function sendRecoveryEmailLink() {
+    const auth = getStoredAuth();
+    if (!activeRecoveryPin) {
+      activeRecoveryPin = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('generatedPinCodeText').textContent = activeRecoveryPin;
+      document.getElementById('generatedPinDisplayBox').classList.remove('hidden');
+      document.getElementById('pinVerifyResetSection').classList.remove('hidden');
+    }
+    const targetEmail = auth.recoveryEmail || 'kayandecorsa@gmail.com';
+    const subject = encodeURIComponent('Al-Kayan Carpentry ERP - Password Reset PIN');
+    const body = encodeURIComponent(`Assalam-o-Alaikum,\n\nYour Al-Kayan Carpentry ERP Password Recovery PIN is: ${activeRecoveryPin}\nRecovery ID: ${auth.recoveryId}\n\nEnter this PIN in the software to set your new password.`);
+    window.open(`mailto:${targetEmail}?subject=${subject}&body=${body}`, '_blank');
+  }
+
+  function completePinPasswordReset() {
+    const enteredPin = document.getElementById('verifyPinInput').value.trim();
+    const newPass = document.getElementById('recoveryNewPasswordInput').value;
+    if (!activeRecoveryPin || enteredPin !== activeRecoveryPin) {
+      showToast('غلط PIN کوڈ! براہِ کرم درست 6 ہندسوں کا PIN درج کریں۔');
+      return;
+    }
+    if (!newPass || newPass.length < 3) {
+      showToast('براہِ کرم کم از کم 3 حروف یا ہندسوں کا نیا پاس ورڈ لکھیں۔');
+      return;
+    }
+    const auth = getStoredAuth();
+    auth.password = newPass;
+    auth.isCustom = true;
+    saveStoredAuth(auth);
+    activeRecoveryPin = null;
+    document.getElementById('generatedPinDisplayBox').classList.add('hidden');
+    document.getElementById('pinVerifyResetSection').classList.add('hidden');
+    document.getElementById('loginErrorBox').classList.add('hidden');
+    closeRecoveryPanel();
+    updateLoginHintText();
+    showToast('پاس ورڈ کامیابی سے تبدیل ہو گیا! اب نئے پاس ورڈ سے لاگ ان کریں۔');
+  }
+
+  function logoutUser() {
+    document.getElementById('loginPasswordInput').value = '';
+    document.getElementById('appWrapper').classList.add('hidden');
+    document.getElementById('appWrapper').classList.remove('flex');
+    document.getElementById('loginScreenOverlay').classList.remove('hidden');
+    updateLoginHintText();
+  }
+
+  function updateLoginHintText() {
+    const auth = getStoredAuth();
+    const hint = document.getElementById('defaultLoginHint');
+    if (hint && auth.isCustom) {
+      hint.innerHTML = `<span class="font-bold text-stone-800" style="font-family:'Cairo',sans-serif;">آپ کا سیٹ کردہ پاس ورڈ فعال ہے (Username: <code class="font-mono">${auth.username}</code>)</span>`;
+    }
+  }
+
+  // =========================================================================
+  // 2. DEFAULT ERP STATE (PRE-LOADED WITH QUOTATION 2027 & DELIVERY NOTE)
+  // =========================================================================
+  const DEFAULT_DATA = {
+    company: {
+      nameEn: 'AL KAYAN CARPENTRY',
+      nameAr: 'ورشة الكيان للنجارة والديكور',
+      email: 'kayandecorsa@gmail.com',
+      phone: '0548104955',
+      whatsapp: '+966-548-104-955',
+      cr: '201233343',
+      vat: '300415937900003',
+      address: 'Al Thuqbah Industrial Area, Al Khobar, KSA',
+      city: 'Al Khobar',
+      district: 'Al Thuqbah',
+      postalCode: '34624',
+      iban: 'SA7110000001400004102400',
+      workplace: 'AL-Raka Cornich Al-khobar',
+      defaultPaymentTerm: '30% Advance. Second Payment 30% After Fixing Frames. 3rd Payment 30% fixing doors, 10% Strat Paint Work',
+      durationTerm: '65 Days: The Countdown Will Start After The Payment Has Been Made.',
+      warrantyTerm: 'Only Laveling DOOR AND FINSHING ONE YEAR. The door balance, finishing one year, and hinges are covered by a five-year warranty.',
+      extraTerms: [
+        'Kindly Confirm the receipt and acceptance of this P.O by return Email & WhatsApp',
+        'The Job Will Not be Canceled & Change Work Detail After The Money is Transferred Cash is received',
+        'This quotation is valid for 10 days from the date of issuance.',
+        'In the event of breakage, scratches, or any other physical damage, repair charges will apply.'
+      ]
+    },
+    customers: [
+      {
+        id: 'c1',
+        name: 'ابراهيم الجاسم',
+        phone: '05900000000',
+        vat: '0000000000000000',
+        cr: '2051222611',
+        city: 'Al Khobar',
+        district: 'Al Rakah',
+        street: 'Corniche Road',
+        building: '4210',
+        postalCode: '34225',
+        additionalNo: '7120',
+        email: '',
+        notes: '48 Doors Villa Project'
+      },
+      {
+        id: 'c2',
+        name: 'شركه براك المحدودة',
+        phone: '059-892-2044',
+        vat: '310238271500003',
+        cr: '2051222611',
+        city: 'Safwa',
+        district: 'Industrial District',
+        street: 'Main Road',
+        building: '1102',
+        postalCode: '31921',
+        additionalNo: '4401',
+        email: '',
+        notes: 'Commercial Doors & Fit-out'
+      }
+    ],
+    items: [
+      { id: 'i1', code: 'AK-101', name: 'MDF GREEN PLYWOOD 8mm IN SIDE (SWEDEN WOOD AND MDF horizontal angle DOOR', unit: 'Door', price: 1590.00 },
+      { id: 'i2', code: 'AK-102', name: 'Install a Door With 4 Hinges, And With Door Color (Wooden DARK MOHAGNI COLOR) ALL', unit: 'Door', price: 1450.00 },
+      { id: 'i3', code: 'AK-103', name: 'Crown Marandi Wood Stair Handle SIZE W 7.8MM* H 4.5CM', unit: 'Running Meter', price: 290.00 },
+      { id: 'i4', code: 'AK-104', name: 'Custom Fitted Wardrobe - Italian Melamine Chipboard (Per Sq.M)', unit: 'Sq.M', price: 850.00 },
+      { id: 'i5', code: 'AK-105', name: 'Custom Modern Kitchen Cabinet (WPC / Natural Oak Veneer)', unit: 'Running Meter', price: 1450.00 }
+    ],
+    documents: [
+      {
+        id: 'q-1075',
+        type: 'Quotation',
+        companyName: 'AL KAYAN CARPENTRY',
+        companyEmail: 'kayandecorsa@gmail.com',
+        companyMob: 'Mob: 0548104955',
+        companyCr: 'CR-201233343',
+        companyVat: 'VAT: 300415937900003',
+        companyAddr: 'Al Thuqbah Industrial Al khobar',
+        companyAc: 'AC NO: SA7110000001400004102400',
+        docTitleLabel: 'Quotation',
+        number: 'file-Q1075',
+        dateText: 'Date - 12/12/2026',
+        date: '2026-12-12',
+        customer: 'ابراهيم الجاسم',
+        clientCr: 'CR-2051222611',
+        clientVat: 'VAT NO-0000000000000000',
+        clientMob: 'MOB #05900000000',
+        applyVat: true,
+        receivedAmount: 54000,
+        amountWords: 'eighty-seven thousand seven hundred sixty-eight riyals',
+        noteLine: 'This work does not include any extra equipment.',
+        paymentTerm: '30% Advance. Second Payment 30% After Fixing Frames. 3rd Payment 30% fixing doors, 10% Strat Paint Work',
+        durationTerm: '65 Days: The Countdown Will Start After The Payment Has Been Made.',
+        workplaceTerm: 'AL-Raka Cornich Al-khobar',
+        warrantyTerm: 'Only Laveling DOOR AND FINSHING ONE YEAR. The door balance, finishing one year, and hinges are covered by a five-year warranty.',
+        extraTerms: [
+          'Kindly Confirm the receipt and acceptance of this P.O by return Email & WhatsApp',
+          'The Job Will Not be Canceled & Change Work Detail After The Money is Transferred Cash is received',
+          'This quotation is valid for 10 days from the date of issuance.',
+          'In the event of breakage, scratches, or any other physical damage, repair charges will apply.'
+        ],
+        items: [
+          { desc: 'MDF GREEN PLYWOOD 8mm IN SIDE (SWEDEN WOOD AND MDF horizontal angle DOOR', qty: 48, price: 1590 },
+          { desc: 'Swedish WOOD Frame WITH Venner MDF GREEN 5MM PLYWOOD', qty: '', price: '' },
+          { desc: 'MDF GREEN 8mm x 9cm Beading with Dwon wood 14cm,', qty: '', price: '' },
+          { desc: 'Install a Door With 4 Hinges, And With Door Color (Door Color White)', qty: '', price: '' }
+        ]
+      },
+      {
+        id: 'dn-20door',
+        type: 'Delivery Note',
+        companyName: 'ALKAYANN',
+        companyEmail: 'kayandecorsa@gmail.com',
+        companyMob: 'Mob: 054-8104955',
+        companyCr: 'CR-2051233343',
+        companyVat: 'VAT: 300415937900003',
+        companyAddr: 'Al Thuqbah Industrial Al khobar',
+        companyAc: 'AC: SA7110000001400004102400',
+        number: '68',
+        date: '2025-12-10',
+        dateText: 'Date: 10/12/2025',
+        customer: 'شركه براك المحدودة',
+        clientCr: 'CR-2051222611',
+        clientVat: 'VAT No: 310238271500003',
+        clientMob: 'MOB # 059-892-2044',
+        orderNo: 'Order#: [PO/Qf-0788]',
+        invoiceDateText: 'Invoice Date-14/10/2026',
+        invoiceNoText: 'Invoice No -68',
+        orderDateText: 'Order Date-23-06-25',
+        deliveryLocation: 'Delivery Location -Safwa',
+        finishNote: 'I JUST WANTED TO LET YOU KNOW THAT ALL WORK HAS BEEN FINISHED AS ORDERED.',
+        totalLabel: 'Total Doors',
+        totalCount: '20',
+        acceptLine: 'Received the goods in proper condition and in accordance with the terms of the PO',
+        receiverTitle: 'ACCEPT AND SIGN IT. Receivers Details',
+        receiverName: 'Name',
+        receiverDate: 'Date',
+        receiverMobile: 'Mobile',
+        receiverStamp: 'Stamp & sing.',
+        items: [
+          { desc: 'Install a Door With 4 Hinges, And With Door Color (Wooden DARK MOHAGNI COLOR) ALL', price: '', qty: '20' }
+        ]
+      }
+    ],
+    projects: [
+      { id: 'p1', title: '48 Wooden Doors & Frames — Al Rakah Villa', customer: 'ابراهيم الجاسم', startDate: '2026-12-12', deadline: '2027-02-15', status: 'In Workshop', progress: 45 }
+    ],
+    dailySheets: [
+      { id: 'ds1', date: '2026-12-15', description: 'Sweden wood & MDF green plywood cutting for 48 doors', expense: 450 }
+    ],
+    purchases: []
+  };
+
+  let appState = loadAppState();
+  let currentRoute = 'dashboard';
+  let selectedYear = '2026';
+  let currentLang = 'en';
+
+  function loadAppState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  function saveAppState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 3. BILINGUAL DICTIONARY & UI CONTROLS
+  // =========================================================================
+  const I18N = {
+    en: {
+      welcome: 'Welcome',
+      searchMenu: 'Search Menu...',
+      dashboard: 'Dashboard',
+      masters: 'Masters',
+      companyProfile: 'Company Profile',
+      customerMaster: 'Customers (عنوان الوطني)',
+      itemMaster: 'Item Catalog',
+      projectMaster: 'Project Master',
+      dailySheet: 'Daily Workshop Sheet',
+      sales: 'Sales & Docs',
+      quotation: 'Quotation (کوٹیشن)',
+      deliveryNote: 'Delivery Note (ڈیلیوری نوٹ)',
+      taxInvoice: 'Tax Invoice (15% VAT)',
+      simplifiedInvoice: 'Simplified Invoice',
+      proformaInvoice: 'Proforma Invoice',
+      generateReceipt: 'Payment Receipts',
+      purchase: 'Purchase & QR Scanner',
+      purchaseInvoice: 'Purchases & QR Scanner',
+      reports: 'Reports & Security',
+      summarisedReport: 'ZATCA VAT & Sales Report',
+      receivableReport: 'Receivable Report',
+      payableReport: 'Payable Report',
+      backupData: 'Export / Backup Data',
+      importData: 'Restore',
+      sidebarColor: 'Sidebar Color',
+      fontSize: 'Font Size'
+    },
+    ar: {
+      welcome: 'خوش آمدید / مرحباً',
+      searchMenu: 'تلاش کریں / بحث...',
+      dashboard: 'ڈیش بورڈ / لوحة التحكم',
+      masters: 'بنیادی ڈیٹا / البيانات',
+      companyProfile: 'کمپنی پروفائل',
+      customerMaster: 'کسٹمرز (عنوان الوطني)',
+      itemMaster: 'آئٹم کیٹلاگ',
+      projectMaster: 'پروجیکٹ ٹریکر',
+      dailySheet: 'ورکشاپ روزنامچہ',
+      sales: 'سیلز اور دستاویزات',
+      quotation: 'کوٹیشن (Quotation)',
+      deliveryNote: 'ڈیلیوری نوٹ (Delivery Note)',
+      taxInvoice: 'ٹیکس انوائس (15% VAT)',
+      simplifiedInvoice: 'سادہ انوائس',
+      proformaInvoice: 'پروفارما انوائس',
+      generateReceipt: 'ادائیگی کی رسیدیں',
+      purchase: 'خریداری اور QR سکینر',
+      purchaseInvoice: 'خریداری اور QR سکینر',
+      reports: 'رپورٹس اور سیکیورٹی',
+      summarisedReport: 'ZATCA VAT اور سیلز رپورٹ',
+      receivableReport: 'واجب الوصول رقم',
+      payableReport: 'واجب الادا رقم',
+      backupData: 'بیک اپ ڈاؤن لوڈ کریں',
+      importData: 'بیک اپ بحال کریں',
+      sidebarColor: 'سائیڈ بار رنگ',
+      fontSize: 'فونٹ سائز'
+    }
+  };
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (I18N[currentLang][k]) el.placeholder = I18N[currentLang][k];
+    });
+  }
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('currentLangLabel').textContent = lang === 'ar' ? 'عربي / اردو' : 'English';
+    document.getElementById('langDropdown').classList.add('hidden');
+    applyTranslations();
+    renderCurrentView();
+  }
+
+  function toggleSidebar() {
+    const wrapper = document.getElementById('appWrapper');
+    const backdrop = document.getElementById('mobileBackdrop');
+    if (window.innerWidth < 768) {
+      wrapper.classList.toggle('sidebar-mobile-open');
+      backdrop.classList.toggle('hidden');
+    } else {
+      wrapper.classList.toggle('sidebar-collapsed');
+    }
+  }
+
+  function toggleDropdown(id) {
+    const el = document.getElementById(id);
+    const isHidden = el.classList.contains('hidden');
+    document.getElementById('langDropdown').classList.add('hidden');
+    document.getElementById('settingsDropdown').classList.add('hidden');
+    if (isHidden) el.classList.remove('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.relative')) {
+      document.getElementById('langDropdown').classList.add('hidden');
+      document.getElementById('settingsDropdown').classList.add('hidden');
+    }
+  });
+
+  function setSidebarColor(color, el) {
+    document.documentElement.style.setProperty('--ct-sidebar-bg', color);
+    document.querySelectorAll('.ui-color-swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function setFontSize(size, el) {
+    document.documentElement.style.setProperty('--ct-root-font-size', size);
+    document.querySelectorAll('.font-size-btn').forEach(b => b.classList.remove('bg-amber-50', 'border-amber-500', 'text-amber-800'));
+    el.classList.add('bg-amber-50', 'border-amber-500', 'text-amber-800');
+  }
+
+  function filterMenu() {
+    const q = document.getElementById('menuSearchInput').value.toLowerCase();
+    document.querySelectorAll('#sidebarNav .nav-link-item').forEach(link => {
+      link.parentElement.style.display = link.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function clearMenuSearch() {
+    document.getElementById('menuSearchInput').value = '';
+    filterMenu();
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toastNotification');
+    document.getElementById('toastMessage').textContent = msg;
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AlKayan_ERP_Backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Complete ERP Backup downloaded!');
+  }
+
+  function importBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.company && parsed.documents) {
+          appState = parsed;
+          saveAppState();
+          renderCurrentView();
+          showToast('Backup data restored successfully!');
+        } else {
+          showToast('Invalid backup file format.');
+        }
+      } catch (err) {
+        showToast('Error reading backup JSON.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // =========================================================================
+  // 4. FINANCIAL & DOCUMENT CALCULATIONS
+  // =========================================================================
+  function calcDocTotals(doc) {
+    if (doc.type === 'Delivery Note') {
+      return { subtotal: 0, vat: 0, total: 0, paid: 0, balance: 0 };
+    }
+    const subtotal = (doc.items || []).reduce((sum, item) => {
+      const q = parseFloat(item.qty) || 0;
+      const p = parseFloat(item.price) || 0;
+      return sum + (q * p);
+    }, 0);
+    const vat = doc.applyVat !== false ? subtotal * 0.15 : 0;
+    const total = subtotal + vat;
+    const paid = doc.type === 'Quotation' ? (parseFloat(doc.receivedAmount) || 0) : (parseFloat(doc.paidAmount) || 0);
+    const balance = Math.max(0, total - paid);
+    return { subtotal, vat, total, paid, balance };
+  }
+
+  function formatSAR(num) {
+    return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+  }
+
+  // =========================================================================
+  // 5. ROUTING & VIEWS
+  // =========================================================================
+  function navigateTo(route) {
+    if (typeof stopPurchaseCamera === 'function') stopPurchaseCamera();
+    currentRoute = route;
+    document.querySelectorAll('#sidebarNav .nav-link-item').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('data-route') === route);
+    });
+    if (window.innerWidth < 768) {
+      document.getElementById('appWrapper').classList.remove('sidebar-mobile-open');
+      document.getElementById('mobileBackdrop').classList.add('hidden');
+    }
+    renderCurrentView();
+  }
+
+  function renderCurrentView() {
+    refreshCustomerDatalist();
+    const container = document.getElementById('mainContent');
+    switch (currentRoute) {
+      case 'dashboard': container.innerHTML = renderDashboardView(); break;
+      case 'company-profile': container.innerHTML = renderCompanyProfileView(); break;
+      case 'customers': container.innerHTML = renderCustomersView(); break;
+      case 'items': container.innerHTML = renderItemsView(); break;
+      case 'projects': container.innerHTML = renderProjectsView(); break;
+      case 'daily-sheet': container.innerHTML = renderDailySheetView(); break;
+      case 'quotations': container.innerHTML = renderDocumentsListView('Quotation', 'Quotations (کوٹیشن / عروض الأسعار)'); break;
+      case 'delivery-notes': container.innerHTML = renderDocumentsListView('Delivery Note', 'Delivery Notes (ڈیلیوری نوٹ)'); break;
+      case 'tax-invoices': container.innerHTML = renderDocumentsListView('Tax Invoice', 'Tax Invoices - 15% VAT (الفواتير الضريبية)'); break;
+      case 'simplified-invoices': container.innerHTML = renderDocumentsListView('Simplified Invoice', 'Simplified Invoices (الفواتير المبسطة)'); break;
+      case 'proforma-invoices': container.innerHTML = renderDocumentsListView('Proforma Invoice', 'Proforma Invoices (الفواتير المبدئية)'); break;
+      case 'receipts': container.innerHTML = renderReceiptsView(); break;
+      case 'purchases': container.innerHTML = renderPurchasesView(); break;
+      case 'summarised-report': container.innerHTML = renderSummarisedReportView(); break;
+      case 'receivable-report': container.innerHTML = renderReceivableReportView(); break;
+      case 'payable-report': container.innerHTML = renderPayableReportView(); break;
+      case 'login-settings': container.innerHTML = renderLoginSettingsView(); break;
+      default: container.innerHTML = renderDashboardView();
+    }
+    applyTranslations();
+  }
+
+  function refreshCustomerDatalist() {
+    const dl = document.getElementById('customerDatalist');
+    if (dl) dl.innerHTML = appState.customers.map(c => `<option value="${escapeAttr(c.name)}">`).join('');
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW: DASHBOARD
+  // -------------------------------------------------------------------------
+  function renderDashboardView() {
+    const yearDocs = appState.documents.filter(d => (d.date || '').startsWith(selectedYear) || selectedYear === 'ALL');
+    let totalBilled = 0;
+    let totalPending = 0;
+    const customerStats = {};
+
+    yearDocs.forEach(doc => {
+      const { total, paid, balance } = calcDocTotals(doc);
+      totalBilled += total;
+      totalPending += balance;
+      if (!customerStats[doc.customer]) {
+        customerStats[doc.customer] = { name: doc.customer, totalPaid: 0, totalBilled: 0, count: 0 };
+      }
+      customerStats[doc.customer].totalPaid += paid;
+      customerStats[doc.customer].totalBilled += total;
+      customerStats[doc.customer].count += 1;
+    });
+
+    appState.customers.forEach(c => {
+      if (!customerStats[c.name]) {
+        customerStats[c.name] = { name: c.name, totalPaid: 0, totalBilled: 0, count: 0 };
+      }
+    });
+
+    const sortedCustomers = Object.values(customerStats).sort((a, b) => b.totalBilled - a.totalBilled);
+
+    return `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">Dashboard — Al-Kayan Carpentry</h1>
+          <p class="text-xs text-gray-500">Al Thuqbah Industrial Area, Al Khobar | CR: ${appState.company.cr} | VAT: ${appState.company.vat}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select onchange="selectedYear = this.value; renderCurrentView();" class="border border-gray-300 rounded-md px-3 py-1.5 text-xs font-bold bg-white">
+            <option value="2026" ${selectedYear === '2026' ? 'selected' : ''}>Year: 2026</option>
+            <option value="2025" ${selectedYear === '2025' ? 'selected' : ''}>Year: 2025</option>
+            <option value="ALL" ${selectedYear === 'ALL' ? 'selected' : ''}>All Years</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="small-box bg-sky-600 text-white cursor-pointer" onclick="navigateTo('customers')">
+          <div class="inner">
+            <h3 class="text-3xl font-extrabold">${appState.customers.length}</h3>
+            <p class="text-sm font-medium text-sky-100 mt-1">Customers (عنوان الوطني)</p>
+          </div>
+          <div class="icon"><i class="fas fa-users"></i></div>
+        </div>
+
+        <div class="small-box bg-emerald-600 text-white cursor-pointer" onclick="navigateTo('quotations')">
+          <div class="inner">
+            <h3 class="text-3xl font-extrabold">${yearDocs.length}</h3>
+            <p class="text-sm font-medium text-emerald-100 mt-1">Quotes, Notes & Invoices</p>
+          </div>
+          <div class="icon"><i class="fas fa-file-invoice"></i></div>
+        </div>
+
+        <div class="small-box bg-amber-600 text-white cursor-pointer" onclick="navigateTo('summarised-report')">
+          <div class="inner">
+            <h3 class="text-2xl font-extrabold">${totalBilled.toLocaleString('en-US', {maximumFractionDigits: 2})} <span class="text-sm font-normal">SAR</span></h3>
+            <p class="text-sm font-medium text-amber-100 mt-1">Total Billed Amount</p>
+          </div>
+          <div class="icon"><i class="fas fa-coins"></i></div>
+        </div>
+
+        <div class="small-box bg-rose-600 text-white cursor-pointer" onclick="navigateTo('receivable-report')">
+          <div class="inner">
+            <h3 class="text-2xl font-extrabold">${totalPending.toLocaleString('en-US', {maximumFractionDigits: 2})} <span class="text-sm font-normal">SAR</span></h3>
+            <p class="text-sm font-medium text-rose-100 mt-1">Pending Receivables</p>
+          </div>
+          <div class="icon"><i class="fas fa-hand-holding-usd"></i></div>
+        </div>
+      </div>
+
+      <!-- Grid: Customers & Recent Documents -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="font-bold text-gray-800">Top Customers</h3>
+            <button onclick="navigateTo('customers')" class="text-xs text-amber-700 hover:underline font-bold">+ Add Customer</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left rtl:text-right">
+              <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+                <tr>
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Total Billed</th>
+                  <th class="py-3 px-4 text-center">Docs</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${sortedCustomers.map(c => `
+                  <tr class="hover:bg-amber-50/40">
+                    <td class="py-3 px-4 font-bold text-gray-800">${c.name}</td>
+                    <td class="py-3 px-4 font-bold text-amber-800">${formatSAR(c.totalBilled)}</td>
+                    <td class="py-3 px-4 text-center font-semibold">${c.count}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="font-bold text-gray-800">Recent Quotations, Delivery Notes & Invoices</h3>
+            <button onclick="navigateTo('login-settings')" class="text-xs text-amber-700 hover:underline font-bold"><i class="fas fa-key mr-1"></i> Password Settings</button>
+          </div>
+          <div class="divide-y divide-gray-100">
+            ${yearDocs.slice(0, 6).map(doc => {
+              const { total } = calcDocTotals(doc);
+              return `
+                <div class="p-3.5 hover:bg-gray-50 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-stone-800 text-amber-400">${doc.number}</span>
+                      <span class="text-xs font-semibold text-gray-500">${doc.type}</span>
+                    </div>
+                    <div class="font-bold text-gray-800 text-sm truncate mt-1">${doc.customer}</div>
+                    <div class="text-xs text-gray-500">${doc.dateText || doc.date} ${total > 0 ? '• ' + formatSAR(total) : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button onclick="openPrintPreview('${doc.id}')" class="px-2.5 py-1.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">
+                      <i class="fas fa-print"></i> A4
+                    </button>
+                    <button onclick="editDocById('${doc.id}')" class="p-2 rounded bg-gray-100 hover:bg-gray-200 text-gray-700" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW: CUSTOMERS (SAUDI NATIONAL ADDRESS / عنوان الوطني)
+  // -------------------------------------------------------------------------
+  function renderCustomersView() {
+    return `
+      <div class="mb-5">
+        <h1 class="text-2xl font-bold text-gray-800">Customer Master — Saudi National Address (عنوان الوطني)</h1>
+        <p class="text-xs text-gray-500">Add complete customer details including VAT No, CR No, City, District, Street, Building No, Postal Code & Additional No.</p>
+      </div>
+
+      <form onsubmit="addCustomer(event)" class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 mb-6 space-y-4">
+        <div class="text-xs font-extrabold uppercase text-amber-900 border-b pb-1.5">Add New Customer (نیا کسٹمر شامل کریں)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Customer / Company Name *</label>
+            <input type="text" id="newCustName" required placeholder="e.g. شركة البناء الحديثة" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Mobile / WhatsApp *</label>
+            <input type="text" id="newCustPhone" placeholder="05XXXXXXXX" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">VAT Number (الرقم الضريبي)</label>
+            <input type="text" id="newCustVat" placeholder="300XXXXXXXXXXX3" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">CR Number (السجل التجاري)</label>
+            <input type="text" id="newCustCr" placeholder="205XXXXXXX" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-mono">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">City (المدينة)</label>
+            <input type="text" id="newCustCity" value="Al Khobar" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">District (الحي)</label>
+            <input type="text" id="newCustDistrict" placeholder="e.g. Al Thuqbah / Al Rakah" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Street Name (الشارع)</label>
+            <input type="text" id="newCustStreet" placeholder="e.g. King Fahd Road" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Building No. (رقم المبنى)</label>
+            <input type="text" id="newCustBuilding" placeholder="e.g. 4210" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-mono">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Postal Code (الرمز البريدي)</label>
+            <input type="text" id="newCustPostal" placeholder="e.g. 34624" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Additional No. (الرقم الإضافي)</label>
+            <input type="text" id="newCustAdditional" placeholder="e.g. 7120" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Email Address</label>
+            <input type="email" id="newCustEmail" placeholder="client@example.com" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Project / Notes</label>
+            <input type="text" id="newCustNotes" placeholder="Notes..." class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm">
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-5 rounded text-sm shadow">
+            <i class="fas fa-user-plus mr-1.5"></i> Save Customer (عنوان الوطني)
+          </button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left rtl:text-right">
+            <thead class="bg-stone-900 text-white text-xs uppercase">
+              <tr>
+                <th class="py-3 px-4">Customer Name</th>
+                <th class="py-3 px-4">Mobile & Email</th>
+                <th class="py-3 px-4">VAT & CR No.</th>
+                <th class="py-3 px-4">National Address (عنوان الوطني)</th>
+                <th class="py-3 px-4 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              ${appState.customers.map(c => {
+                const natAddr = [
+                  c.building ? `Bldg: ${c.building}` : '',
+                  c.street,
+                  c.district,
+                  c.city,
+                  c.postalCode ? `Zip: ${c.postalCode}` : '',
+                  c.additionalNo ? `Add: ${c.additionalNo}` : ''
+                ].filter(Boolean).join(', ');
+                return `
+                  <tr class="hover:bg-gray-50">
+                    <td class="py-3 px-4 font-bold text-gray-900">${c.name}<div class="text-xs font-normal text-gray-500">${c.notes || ''}</div></td>
+                    <td class="py-3 px-4 text-xs"><div class="font-mono font-bold">${c.phone || '—'}</div><div class="text-gray-500">${c.email || ''}</div></td>
+                    <td class="py-3 px-4 font-mono text-xs"><div>VAT: ${c.vat || '—'}</div><div>CR: ${c.cr || '—'}</div></td>
+                    <td class="py-3 px-4 text-xs text-gray-700">${natAddr || '—'}</td>
+                    <td class="py-3 px-4 text-center">
+                      <button onclick="deleteCustomer('${c.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-semibold"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function addCustomer(e) {
+    e.preventDefault();
+    appState.customers.unshift({
+      id: 'c-' + Date.now(),
+      name: document.getElementById('newCustName').value.trim(),
+      phone: document.getElementById('newCustPhone').value.trim(),
+      vat: document.getElementById('newCustVat').value.trim(),
+      cr: document.getElementById('newCustCr').value.trim(),
+      city: document.getElementById('newCustCity').value.trim(),
+      district: document.getElementById('newCustDistrict').value.trim(),
+      street: document.getElementById('newCustStreet').value.trim(),
+      building: document.getElementById('newCustBuilding').value.trim(),
+      postalCode: document.getElementById('newCustPostal').value.trim(),
+      additionalNo: document.getElementById('newCustAdditional').value.trim(),
+      email: document.getElementById('newCustEmail').value.trim(),
+      notes: document.getElementById('newCustNotes').value.trim()
+    });
+    saveAppState();
+    renderCurrentView();
+    showToast('Customer with Saudi National Address saved!');
+  }
+
+  function deleteCustomer(id) {
+    appState.customers = appState.customers.filter(c => c.id !== id);
+    saveAppState();
+    renderCurrentView();
+    showToast('Customer removed.');
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW: PURCHASES & LIVE HARDWARE QR SCANNER MACHINE
+  // -------------------------------------------------------------------------
+  let purchaseCameraStream = null;
+  let scannerBuffer = '';
+  let scannerLastKeyTime = 0;
+
+  // Global rapid-keystroke listener for USB/Bluetooth Hardware QR Scanner Guns
+  document.addEventListener('keydown', (e) => {
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    const activeId = document.activeElement ? document.activeElement.id : '';
+    const now = Date.now();
+
+    // If user is typing inside the dedicated Hardware Scanner box, handle Enter directly
+    if (activeId === 'hardwareQrScannerInput') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const raw = document.getElementById('hardwareQrScannerInput').value.trim();
+        if (raw) {
+          processScannedQrPayload(raw, 'Hardware QR Scanner Machine');
+          document.getElementById('hardwareQrScannerInput').value = '';
+        }
+      }
+      return;
+    }
+
+    // Ignore normal typing inside other form inputs unless it is rapid scanner input
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+
+    if (now - scannerLastKeyTime > 80) {
+      scannerBuffer = '';
+    }
+    scannerLastKeyTime = now;
+
+    if (e.key === 'Enter' && scannerBuffer.length >= 12) {
+      e.preventDefault();
+      const captured = scannerBuffer;
+      scannerBuffer = '';
+      if (currentRoute !== 'purchases') {
+        navigateTo('purchases');
+      }
+      setTimeout(() => processScannedQrPayload(captured, 'Auto-Detected QR Scanner Gun'), 100);
+    } else if (e.key.length === 1) {
+      scannerBuffer += e.key;
+    }
+  });
+
+  function focusHardwareScannerInput() {
+    const el = document.getElementById('hardwareQrScannerInput');
+    if (el) el.focus();
+  }
+
+  function decodeZatcaQr(data) {
+    try {
+      const clean = data.trim();
+      const bin = atob(clean);
+      let i = 0;
+      const out = {};
+      while (i + 2 <= bin.length) {
+        const tag = bin.charCodeAt(i++);
+        const len = bin.charCodeAt(i++);
+        if (i + len > bin.length) break;
+        const bytes = new Uint8Array(len);
+        for (let j = 0; j < len; j++) bytes[j] = bin.charCodeAt(i++);
+        const value = new TextDecoder('utf-8').decode(bytes);
+        if (tag === 1) out.seller = value;
+        if (tag === 2) out.supplierVat = value;
+        if (tag === 3) out.timestamp = value;
+        if (tag === 4) out.total = parseFloat(value);
+        if (tag === 5) out.vat = parseFloat(value);
+      }
+      if (out.timestamp) {
+        const d = new Date(out.timestamp);
+        if (!isNaN(d.getTime())) out.date = d.toISOString().slice(0, 10);
+      }
+      return out;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function processScannedQrPayload(rawPayload, sourceLabel = 'QR Scanner') {
+    const status = document.getElementById('purchaseOcrStatus');
+    const decoded = decodeZatcaQr(rawPayload);
+
+    if (decoded.seller || decoded.supplierVat || Number.isFinite(decoded.total)) {
+      if (decoded.seller) document.getElementById('purSupplier').value = decoded.seller;
+      if (decoded.supplierVat) document.getElementById('purSupplierVat').value = decoded.supplierVat;
+      if (decoded.date) document.getElementById('purDate').value = decoded.date;
+      if (Number.isFinite(decoded.vat)) document.getElementById('purVat').value = decoded.vat.toFixed(2);
+      if (Number.isFinite(decoded.total)) {
+        const vatVal = Number.isFinite(decoded.vat) ? decoded.vat : (decoded.total - decoded.total / 1.15);
+        document.getElementById('purSubtotal').value = Math.max(0, decoded.total - vatVal).toFixed(2);
+        if (!Number.isFinite(decoded.vat)) document.getElementById('purVat').value = vatVal.toFixed(2);
+      }
+      if (!document.getElementById('purItem').value) {
+        document.getElementById('purItem').value = 'Scanned ZATCA Invoice Materials';
+      }
+      if (status) {
+        status.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fas fa-check-circle mr-1"></i> ${sourceLabel} Detected ZATCA Invoice!</span> Seller: <strong>${decoded.seller || '—'}</strong> | VAT No: <strong>${decoded.supplierVat || '—'}</strong> | Total: <strong>${decoded.total || 0} SAR</strong>`;
+      }
+      showToast('ZATCA QR Code scanned & auto-filled!');
+    } else {
+      // Plain text or URL QR code fallback
+      document.getElementById('purItem').value = rawPayload.slice(0, 180);
+      if (status) {
+        status.innerHTML = `<span class="text-amber-700 font-bold"><i class="fas fa-info-circle mr-1"></i> ${sourceLabel} Read QR Text:</span> ${escapeAttr(rawPayload)}`;
+      }
+      showToast('QR Code text captured!');
+    }
+  }
+
+  function renderPurchasesView() {
+    return `
+      <div class="mb-5">
+        <h1 class="text-2xl font-bold text-gray-800">Purchases & Live QR Scanner Machine</h1>
+        <p class="text-xs text-gray-500">Connect any USB/Bluetooth QR Scanner Machine or use Camera/Photo OCR to automatically extract Saudi ZATCA invoice data.</p>
+      </div>
+
+      <!-- Hardware QR Scanner Machine Box -->
+      <div class="bg-stone-900 text-white rounded-xl shadow-md border-2 border-amber-500 p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-bold text-sm text-amber-400"><i class="fas fa-barcode mr-1.5"></i> Live QR Scanner Machine Ready (USB / Bluetooth Scanner)</span>
+          </div>
+          <button type="button" onclick="focusHardwareScannerInput()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded">
+            Activate Scanner Focus
+          </button>
+        </div>
+        <p class="text-xs text-gray-300 mb-2.5" style="font-family:'Cairo',sans-serif;">
+          اپنی QR سکینر مشین سے کسی بھی انوائس کا کیو آر کوڈ سکین کریں—ڈیٹا خود بخود نیچے فارم میں درج ہو جائے گا۔
+        </p>
+        <input type="text" id="hardwareQrScannerInput" placeholder="Ready for QR Scanner Gun (or paste ZATCA QR Base64 here and press Enter)..."
+          class="w-full bg-stone-800 border border-amber-400/60 rounded-lg px-3.5 py-2.5 text-sm text-amber-200 font-mono focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+
+      <!-- Camera & Image Upload OCR Scanner -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-5">
+        <div class="font-bold text-gray-800 mb-1.5">Camera & Photo Invoice Scanner (QR + OCR)</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="startPurchaseCamera()" class="bg-stone-800 hover:bg-stone-700 text-white rounded px-3.5 py-2 text-xs font-bold">
+            <i class="fas fa-camera mr-1"></i> Open Camera / کیمرہ کھولیں
+          </button>
+          <label class="cursor-pointer bg-amber-600 hover:bg-amber-700 text-white rounded px-3.5 py-2 text-xs font-bold">
+            <i class="fas fa-upload mr-1"></i> Upload Invoice Photo
+            <input type="file" id="purchaseBillScan" accept="image/*" capture="environment" onchange="scanPurchaseBill(event)" class="hidden">
+          </label>
+        </div>
+        <div id="purchaseCameraPanel" class="hidden mt-3 border rounded-lg p-3 bg-gray-50">
+          <video id="purchaseCameraVideo" autoplay playsinline class="w-full max-w-xl rounded bg-black" style="max-height:340px"></video>
+          <div class="flex gap-2 mt-2">
+            <button type="button" onclick="capturePurchaseCamera()" class="bg-emerald-700 text-white rounded px-3 py-1.5 text-xs font-bold"><i class="fas fa-camera mr-1"></i> Capture & Scan</button>
+            <button type="button" onclick="stopPurchaseCamera()" class="bg-gray-200 text-gray-800 rounded px-3 py-1.5 text-xs font-bold">Close Camera</button>
+          </div>
+        </div>
+        <div id="purchaseOcrStatus" class="text-xs text-gray-600 mt-2"></div>
+      </div>
+
+      <!-- Purchase Entry Form -->
+      <form onsubmit="addPurchaseBill(event)" class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Supplier Name *</label>
+          <input type="text" id="purSupplier" required placeholder="e.g. Al Khobar Wood Co." class="w-full border rounded px-3 py-1.5 text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Supplier VAT Number</label>
+          <input type="text" id="purSupplierVat" placeholder="300..." class="w-full border rounded px-3 py-1.5 text-sm font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Supplier Bill No.</label>
+          <input type="text" id="purBillNo" placeholder="Bill No." class="w-full border rounded px-3 py-1.5 text-sm font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Bill Date</label>
+          <input type="date" id="purDate" value="${new Date().toISOString().slice(0,10)}" class="w-full border rounded px-3 py-1.5 text-sm">
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">Materials / Description *</label>
+          <input type="text" id="purItem" required placeholder="Timber, MDF Green Plywood, Hinges..." class="w-full border rounded px-3 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Subtotal Before VAT (SR) *</label>
+          <input type="number" step="0.01" id="purSubtotal" required placeholder="1000.00" class="w-full border rounded px-3 py-1.5 text-sm font-bold">
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-600 mb-1">Input VAT (SR)</label>
+            <input type="number" step="0.01" id="purVat" placeholder="150.00" class="w-full border rounded px-3 py-1.5 text-sm">
+          </div>
+          <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 rounded text-sm self-end h-[34px]">
+            + Save
+          </button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <table class="w-full text-sm text-left rtl:text-right">
+          <thead class="bg-stone-900 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Supplier & VAT</th>
+              <th class="py-3 px-4">Materials</th>
+              <th class="py-3 px-4 text-right">Subtotal</th>
+              <th class="py-3 px-4 text-right">VAT</th>
+              <th class="py-3 px-4 text-right">Total (SAR)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            ${appState.purchases.length === 0 ? '<tr><td colspan="6" class="py-6 text-center text-gray-400">No purchase bills recorded yet. Scan a QR code or enter above.</td></tr>' : ''}
+            ${appState.purchases.map(p => `
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs">${p.date}</td>
+                <td class="py-3 px-4"><div class="font-bold">${p.supplier}</div><div class="text-xs font-mono text-gray-500">${p.supplierVat || ''}</div></td>
+                <td class="py-3 px-4">${p.item}</td>
+                <td class="py-3 px-4 text-right">${p.subtotal.toFixed(2)}</td>
+                <td class="py-3 px-4 text-right">${p.vat.toFixed(2)}</td>
+                <td class="py-3 px-4 text-right font-bold">${formatSAR(p.total)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function startPurchaseCamera() {
+    const panel = document.getElementById('purchaseCameraPanel');
+    const video = document.getElementById('purchaseCameraVideo');
+    const status = document.getElementById('purchaseOcrStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'Camera not supported in this browser context. Use Upload Photo or Hardware QR Scanner.';
+      return;
+    }
+    try {
+      stopPurchaseCamera();
+      purchaseCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      video.srcObject = purchaseCameraStream;
+      panel.classList.remove('hidden');
+      await video.play();
+    } catch (err) {
+      status.textContent = 'Camera permission denied or unavailable.';
+    }
+  }
+
+  function stopPurchaseCamera() {
+    if (purchaseCameraStream) {
+      purchaseCameraStream.getTracks().forEach(t => t.stop());
+      purchaseCameraStream = null;
+    }
+    const panel = document.getElementById('purchaseCameraPanel');
+    if (panel) panel.classList.add('hidden');
+  }
+
+  async function capturePurchaseCamera() {
+    const video = document.getElementById('purchaseCameraVideo');
+    if (!video || !video.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+    if (!blob) return;
+    stopPurchaseCamera();
+    await scanPurchaseBill({ target: { files: [new File([blob], 'capture.jpg', { type: 'image/jpeg' })] } });
+  }
+
+  async function scanPurchaseBill(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('purchaseOcrStatus');
+    status.textContent = 'Scanning QR Code & reading invoice text...';
+    try {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      if (window.jsQR) {
+        const qr = window.jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' });
+        if (qr && qr.data) {
+          processScannedQrPayload(qr.data, 'Image QR Reader');
+          return;
+        }
+      }
+
+      if (!window.Tesseract) {
+        await new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.onload = res;
+          sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      const res = await Tesseract.recognize(file, 'eng+ara');
+      const txt = res.data.text || '';
+      const lines = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      if (lines.length) document.getElementById('purSupplier').value = lines[0].slice(0, 80);
+      const amounts = [...txt.matchAll(/([0-9,]+\.\d{2})/g)].map(m => Number(m[1].replace(/,/g, ''))).filter(n => n > 0);
+      if (amounts.length) document.getElementById('purSubtotal').value = Math.max(...amounts).toFixed(2);
+      document.getElementById('purItem').value = lines.slice(1, 5).join(' ').slice(0, 150);
+      status.textContent = 'OCR text extraction complete. Please verify fields before saving.';
+    } catch (e) {
+      status.textContent = 'Could not read image automatically. Please enter details manually.';
+    }
+  }
+
+  function addPurchaseBill(e) {
+    e.preventDefault();
+    const sub = parseFloat(document.getElementById('purSubtotal').value) || 0;
+    const rawVat = document.getElementById('purVat').value;
+    const vat = rawVat !== '' ? (parseFloat(rawVat) || 0) : sub * 0.15;
+    appState.purchases.unshift({
+      id: 'pur-' + Date.now(),
+      date: document.getElementById('purDate').value || new Date().toISOString().slice(0, 10),
+      billNo: document.getElementById('purBillNo').value.trim() || ('BILL-' + Date.now().toString().slice(-4)),
+      supplier: document.getElementById('purSupplier').value.trim(),
+      supplierVat: document.getElementById('purSupplierVat').value.trim(),
+      item: document.getElementById('purItem').value.trim(),
+      subtotal: sub,
+      vat: vat,
+      total: sub + vat,
+      status: 'Paid'
+    });
+    saveAppState();
+    renderCurrentView();
+    showToast('Purchase bill saved!');
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW: LOGIN & SECURITY SETTINGS
+  // -------------------------------------------------------------------------
+  function renderLoginSettingsView() {
+    const auth = getStoredAuth();
+    return `
+      <div class="max-w-xl mx-auto">
+        <h1 class="text-2xl font-bold text-gray-800 mb-1">Login & Password Recovery Settings</h1>
+        <p class="text-xs text-gray-600 mb-5" style="font-family:'Cairo',sans-serif;">
+          یہاں اپنا مستقل یوزر نیم، پاس ورڈ، اور پاس ورڈ بھول جانے کی صورت میں ریکوری موبائل/ای میل سیٹ کریں۔
+        </p>
+
+        <form onsubmit="saveCustomLoginSettings(event)" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Login Username *</label>
+              <input type="text" id="cfgAuthUser" value="${escapeAttr(auth.username)}" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Login Password *</label>
+              <input type="text" id="cfgAuthPass" value="${escapeAttr(auth.password)}" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold">
+            </div>
+          </div>
+
+          <div class="border-t pt-3">
+            <div class="text-xs font-extrabold uppercase text-amber-800 mb-2">Backup Recovery Details (پاس ورڈ بھول جانے پر ری سیٹ کے لیے)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Recovery Backup ID</label>
+                <input type="text" id="cfgRecId" value="${escapeAttr(auth.recoveryId || 'silverwoodpk')}" class="w-full border rounded-lg px-3 py-2 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Recovery Mobile</label>
+                <input type="text" id="cfgRecMobile" value="${escapeAttr(auth.recoveryMobile || '0548104955')}" class="w-full border rounded-lg px-3 py-2 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Recovery Email</label>
+                <input type="email" id="cfgRecEmail" value="${escapeAttr(auth.recoveryEmail || 'kayandecorsa@gmail.com')}" class="w-full border rounded-lg px-3 py-2 text-xs font-bold">
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
+              <i class="fas fa-save mr-1.5"></i> Save Security Settings
+            </button>
+            <button type="button" onclick="logoutUser()" class="bg-stone-800 hover:bg-stone-900 text-amber-400 font-bold px-4 py-2.5 rounded-lg text-xs">
+              Lock & Test Login Screen
+            </button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function saveCustomLoginSettings(e) {
+    e.preventDefault();
+    const u = document.getElementById('cfgAuthUser').value.trim();
+    const p = document.getElementById('cfgAuthPass').value;
+    if (!u || !p) return;
+    saveStoredAuth({
+      username: u,
+      password: p,
+      recoveryId: document.getElementById('cfgRecId').value.trim() || 'silverwoodpk',
+      recoveryMobile: document.getElementById('cfgRecMobile').value.trim() || '0548104955',
+      recoveryEmail: document.getElementById('cfgRecEmail').value.trim() || 'kayandecorsa@gmail.com',
+      isCustom: true
+    });
+    showToast('لاگ ان اور ریکوری سیٹنگز محفوظ ہو گئیں!');
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEWS: DOCUMENTS LIST, COMPANY PROFILE, ITEMS, PROJECTS, DAILY, REPORTS
+  // -------------------------------------------------------------------------
+  function renderDocumentsListView(docType, title) {
+    const filtered = appState.documents.filter(d => d.type === docType);
+    const btnAction = docType === 'Quotation'
+      ? `openQuotationEditor()`
+      : (docType === 'Delivery Note' ? `openDeliveryNoteEditor()` : `openStandardInvoiceEditor('${docType}')`);
+
+    return `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <h1 class="text-2xl font-bold text-gray-800">${title}</h1>
+        <button onclick="${btnAction}" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold px-4 py-2 rounded-md shadow self-start">
+          + Create ${docType}
+        </button>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left rtl:text-right">
+            <thead class="bg-stone-900 text-white text-xs uppercase">
+              <tr>
+                <th class="py-3 px-4">File / No.</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Customer</th>
+                <th class="py-3 px-4 text-right">Amount</th>
+                <th class="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              ${filtered.length === 0 ? `<tr><td colspan="5" class="py-8 text-center text-gray-400">No ${docType} records yet.</td></tr>` : ''}
+              ${filtered.map(doc => {
+                const { total } = calcDocTotals(doc);
+                return `
+                  <tr class="hover:bg-amber-50/40">
+                    <td class="py-3 px-4 font-mono font-bold text-amber-800">${doc.number}</td>
+                    <td class="py-3 px-4 text-gray-600">${doc.dateText || doc.date}</td>
+                    <td class="py-3 px-4 font-bold text-gray-800">${doc.customer}</td>
+                    <td class="py-3 px-4 text-right font-extrabold">${total > 0 ? formatSAR(total) : (doc.totalCount ? doc.totalCount + ' Units' : '—')}</td>
+                    <td class="py-3 px-4 text-center space-x-1">
+                      <button onclick="openPrintPreview('${doc.id}')" class="px-2.5 py-1 rounded bg-stone-800 text-amber-400 text-xs font-bold">A4 Print</button>
+                      <button onclick="editDocById('${doc.id}')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-bold">Edit</button>
+                      <button onclick="deleteDocById('${doc.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function editDocById(id) {
+    const doc = appState.documents.find(d => d.id === id);
+    if (!doc) return;
+    if (doc.type === 'Quotation') openQuotationEditor(doc);
+    else if (doc.type === 'Delivery Note') openDeliveryNoteEditor(doc);
+    else openStandardInvoiceEditor(doc.type, doc);
+  }
+
+  function deleteDocById(id) {
+    appState.documents = appState.documents.filter(d => d.id !== id);
+    saveAppState();
+    renderCurrentView();
+    showToast('Deleted.');
+  }
+
+  function renderCompanyProfileView() {
+    const c = appState.company;
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Company Profile — Al-Kayan Carpentry</h1>
+      <form onsubmit="saveCompanyProfile(event)" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4 max-w-4xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Company Name (English)</label><input id="compNameEn" value="${escapeAttr(c.nameEn)}" class="w-full border rounded px-3 py-2 text-sm font-bold"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Company Name (Arabic)</label><input id="compNameAr" value="${escapeAttr(c.nameAr)}" class="w-full border rounded px-3 py-2 text-sm font-bold"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">CR Number</label><input id="compCr" value="${escapeAttr(c.cr)}" class="w-full border rounded px-3 py-2 text-sm font-mono"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">VAT Number</label><input id="compVat" value="${escapeAttr(c.vat)}" class="w-full border rounded px-3 py-2 text-sm font-mono"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">IBAN / Account</label><input id="compIban" value="${escapeAttr(c.iban)}" class="w-full border rounded px-3 py-2 text-sm font-mono"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Phone / Mobile</label><input id="compPhone" value="${escapeAttr(c.phone)}" class="w-full border rounded px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Email</label><input id="compEmail" value="${escapeAttr(c.email)}" class="w-full border rounded px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Address</label><input id="compAddress" value="${escapeAttr(c.address)}" class="w-full border rounded px-3 py-2 text-sm"></div>
+        </div>
+        <div class="flex justify-end"><button type="submit" class="bg-amber-600 text-white font-bold px-6 py-2 rounded text-sm">Save Profile</button></div>
+      </form>
+    `;
+  }
+
+  function saveCompanyProfile(e) {
+    e.preventDefault();
+    appState.company.nameEn = document.getElementById('compNameEn').value;
+    appState.company.nameAr = document.getElementById('compNameAr').value;
+    appState.company.cr = document.getElementById('compCr').value;
+    appState.company.vat = document.getElementById('compVat').value;
+    appState.company.iban = document.getElementById('compIban').value;
+    appState.company.phone = document.getElementById('compPhone').value;
+    appState.company.email = document.getElementById('compEmail').value;
+    appState.company.address = document.getElementById('compAddress').value;
+    saveAppState();
+    showToast('Company profile saved!');
+  }
+
+  function renderItemsView() {
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Item Catalog (Woodwork & Carpentry)</h1>
+      <form onsubmit="addCatalogItem(event)" class="bg-white rounded-lg border p-4 mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div><label class="block text-xs font-bold mb-1">Code</label><input id="newItemCode" value="AK-${101 + appState.items.length}" class="w-full border rounded px-3 py-1.5 text-sm font-mono"></div>
+        <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">Description *</label><input id="newItemName" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+        <div class="flex gap-2">
+          <div class="flex-1"><label class="block text-xs font-bold mb-1">Rate (SR)</label><input id="newItemPrice" type="number" step="0.01" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+          <button type="submit" class="bg-amber-600 text-white font-bold px-4 rounded text-sm self-end h-[34px]">Add</button>
+        </div>
+      </form>
+      <div class="bg-white rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-stone-900 text-white text-xs uppercase"><tr><th class="py-3 px-4 text-left">Code</th><th class="py-3 px-4 text-left">Specification</th><th class="py-3 px-4 text-right">Price</th><th class="py-3 px-4 text-center">Del</th></tr></thead>
+          <tbody class="divide-y">
+            ${appState.items.map(i => `<tr><td class="py-3 px-4 font-mono font-bold">${i.code}</td><td class="py-3 px-4">${i.name}</td><td class="py-3 px-4 text-right font-bold">${Number(i.price).toFixed(2)} SR</td><td class="py-3 px-4 text-center"><button onclick="appState.items=appState.items.filter(x=>x.id!=='${i.id}');saveAppState();renderCurrentView();" class="text-rose-600"><i class="fas fa-trash"></i></button></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function addCatalogItem(e) {
+    e.preventDefault();
+    appState.items.push({ id: 'i-' + Date.now(), code: document.getElementById('newItemCode').value, name: document.getElementById('newItemName').value, unit: 'Unit', price: parseFloat(document.getElementById('newItemPrice').value) || 0 });
+    saveAppState();
+    renderCurrentView();
+    showToast('Catalog item added!');
+  }
+
+  function renderProjectsView() {
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Project Master — Workshop Production Tracker</h1>
+      <form onsubmit="addProject(event)" class="bg-white rounded-lg border p-4 mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">Project Title *</label><input id="projTitle" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+        <div><label class="block text-xs font-bold mb-1">Client *</label><input id="projCustomer" list="customerDatalist" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+        <div class="flex gap-2">
+          <div class="flex-1"><label class="block text-xs font-bold mb-1">Deadline</label><input id="projDeadline" type="date" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+          <button type="submit" class="bg-amber-600 text-white font-bold px-4 rounded text-sm self-end h-[34px]">Add</button>
+        </div>
+      </form>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        ${appState.projects.map(p => `
+          <div class="bg-white rounded-lg border p-4 space-y-2">
+            <div class="flex justify-between text-xs"><span class="font-bold text-amber-800">${p.status}</span><span>Due: ${p.deadline}</span></div>
+            <div class="font-bold text-gray-900">${p.title}</div>
+            <div class="text-xs text-gray-600">${p.customer}</div>
+            <div class="w-full bg-gray-200 h-2 rounded-full"><div class="bg-amber-600 h-2 rounded-full" style="width:${p.progress}%"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function addProject(e) {
+    e.preventDefault();
+    appState.projects.unshift({ id: 'p-' + Date.now(), title: document.getElementById('projTitle').value, customer: document.getElementById('projCustomer').value, deadline: document.getElementById('projDeadline').value, status: 'In Workshop', progress: 35 });
+    saveAppState();
+    renderCurrentView();
+    showToast('Project added!');
+  }
+
+  function renderDailySheetView() {
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Daily Workshop Sheet</h1>
+      <form onsubmit="addDailyLog(event)" class="bg-white rounded-lg border p-4 mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div><label class="block text-xs font-bold mb-1">Date</label><input id="dsDate" type="date" value="${new Date().toISOString().slice(0,10)}" class="w-full border rounded px-3 py-1.5 text-sm"></div>
+        <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">Workshop Activity *</label><input id="dsDesc" required class="w-full border rounded px-3 py-1.5 text-sm"></div>
+        <div class="flex gap-2">
+          <div class="flex-1"><label class="block text-xs font-bold mb-1">Expense (SR)</label><input id="dsExp" type="number" step="0.01" value="0" class="w-full border rounded px-3 py-1.5 text-sm"></div>
+          <button type="submit" class="bg-amber-600 text-white font-bold px-4 rounded text-sm self-end h-[34px]">Add</button>
+        </div>
+      </form>
+      <div class="bg-white rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-stone-900 text-white text-xs uppercase"><tr><th class="py-3 px-4 text-left">Date</th><th class="py-3 px-4 text-left">Activity</th><th class="py-3 px-4 text-right">Expense</th></tr></thead>
+          <tbody class="divide-y">${appState.dailySheets.map(d => `<tr><td class="py-3 px-4 font-mono text-xs">${d.date}</td><td class="py-3 px-4">${d.description}</td><td class="py-3 px-4 text-right font-bold">${formatSAR(d.expense)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function addDailyLog(e) {
+    e.preventDefault();
+    appState.dailySheets.unshift({ id: 'ds-' + Date.now(), date: document.getElementById('dsDate').value, description: document.getElementById('dsDesc').value, expense: parseFloat(document.getElementById('dsExp').value) || 0 });
+    saveAppState();
+    renderCurrentView();
+    showToast('Entry saved!');
+  }
+
+  function renderReceiptsView() {
+    const docsWithPayments = appState.documents.filter(d => {
+      const c = calcDocTotals(d);
+      return c.paid > 0;
+    });
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Payment Receipts (سندات القبض)</h1>
+      <div class="bg-white rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-stone-900 text-white text-xs uppercase"><tr><th class="py-3 px-4 text-left">Doc No</th><th class="py-3 px-4 text-left">Customer</th><th class="py-3 px-4 text-right">Total</th><th class="py-3 px-4 text-right">Received</th><th class="py-3 px-4 text-right">Balance</th></tr></thead>
+          <tbody class="divide-y">
+            ${docsWithPayments.map(d => {
+              const c = calcDocTotals(d);
+              return `<tr><td class="py-3 px-4 font-mono font-bold">${d.number}</td><td class="py-3 px-4 font-bold">${d.customer}</td><td class="py-3 px-4 text-right">${formatSAR(c.total)}</td><td class="py-3 px-4 text-right font-bold text-emerald-700">${formatSAR(c.paid)}</td><td class="py-3 px-4 text-right font-bold text-rose-600">${formatSAR(c.balance)}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderSummarisedReportView() {
+    let salesSub = 0, outputVat = 0;
+    appState.documents.filter(d => ['Tax Invoice', 'Simplified Invoice'].includes(d.type)).forEach(d => {
+      const c = calcDocTotals(d);
+      salesSub += c.subtotal;
+      outputVat += c.vat;
+    });
+    const purSub = appState.purchases.reduce((s, p) => s + p.subtotal, 0);
+    const inputVat = appState.purchases.reduce((s, p) => s + p.vat, 0);
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">ZATCA VAT & Sales Summary Report</h1>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-lg border"><div class="text-xs font-bold text-gray-500 uppercase">Taxable Sales</div><div class="text-2xl font-extrabold mt-1">${formatSAR(salesSub)}</div><div class="text-xs text-emerald-600 font-bold mt-1">Output VAT (15%): ${formatSAR(outputVat)}</div></div>
+        <div class="bg-white p-5 rounded-lg border"><div class="text-xs font-bold text-gray-500 uppercase">Taxable Purchases</div><div class="text-2xl font-extrabold mt-1">${formatSAR(purSub)}</div><div class="text-xs text-sky-600 font-bold mt-1">Input VAT (15%): ${formatSAR(inputVat)}</div></div>
+        <div class="bg-stone-900 text-white p-5 rounded-lg"><div class="text-xs font-bold text-amber-400 uppercase">Net VAT Payable</div><div class="text-2xl font-extrabold mt-1">${formatSAR(outputVat - inputVat)}</div></div>
+      </div>
+    `;
+  }
+
+  function renderReceivableReportView() {
+    const list = appState.documents.map(d => ({ ...d, calc: calcDocTotals(d) })).filter(d => d.calc.balance > 0);
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Receivable Report (مستحقات العملاء)</h1>
+      <div class="bg-white rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-stone-900 text-white text-xs uppercase"><tr><th class="py-3 px-4 text-left">Doc</th><th class="py-3 px-4 text-left">Customer</th><th class="py-3 px-4 text-right">Total</th><th class="py-3 px-4 text-right">Paid</th><th class="py-3 px-4 text-right">Balance Due</th></tr></thead>
+          <tbody class="divide-y">${list.map(r => `<tr><td class="py-3 px-4 font-mono font-bold">${r.number}</td><td class="py-3 px-4 font-bold">${r.customer}</td><td class="py-3 px-4 text-right">${formatSAR(r.calc.total)}</td><td class="py-3 px-4 text-right text-emerald-700">${formatSAR(r.calc.paid)}</td><td class="py-3 px-4 text-right font-extrabold text-rose-600">${formatSAR(r.calc.balance)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderPayableReportView() {
+    return `
+      <h1 class="text-2xl font-bold text-gray-800 mb-4">Payable Report (مستحقات الموردين)</h1>
+      <div class="bg-white rounded-lg border p-6 text-sm text-gray-500">All recorded supplier purchase bills are settled.</div>
+    `;
+  }
+
+  // =========================================================================
+  // 6. QUOTATION FULL-LINE EDITOR LOGIC
+  // =========================================================================
+  let qDraftLines = [];
+  let qDraftExtraTerms = [];
+
+  function autoFillQuoteCustomer() {
+    const name = document.getElementById('qCustomerName').value.trim();
+    const c = appState.customers.find(x => x.name === name);
+    if (!c) return;
+    if (c.cr) document.getElementById('qClientCr').value = 'CR-' + c.cr.replace(/^CR-/i, '');
+    if (c.vat) document.getElementById('qClientVat').value = 'VAT NO-' + c.vat;
+    if (c.phone) document.getElementById('qClientMob').value = 'MOB #' + c.phone;
+  }
+
+  function openQuotationEditor(existing = null) {
+    const c = appState.company;
+    const base = existing || {
+      id: '',
+      companyName: c.nameEn,
+      companyEmail: c.email,
+      companyMob: 'Mob: ' + c.phone,
+      companyCr: 'CR-' + c.cr,
+      companyVat: 'VAT: ' + c.vat,
+      companyAddr: c.address,
+      companyAc: 'AC NO: ' + c.iban,
+      docTitleLabel: 'Quotation',
+      number: 'file-Q' + (1075 + appState.documents.filter(x => x.type === 'Quotation').length),
+      dateText: 'Date - ' + new Date().toLocaleDateString('en-GB'),
+      customer: '',
+      clientCr: '',
+      clientVat: '',
+      clientMob: '',
+      applyVat: true,
+      receivedAmount: 0,
+      amountWords: '',
+      noteLine: 'This work does not include any extra equipment.',
+      paymentTerm: c.defaultPaymentTerm,
+      durationTerm: c.durationTerm,
+      workplaceTerm: c.workplace,
+      warrantyTerm: c.warrantyTerm,
+      extraTerms: [...(c.extraTerms || [])],
+      items: [{ desc: '', qty: '', price: '' }]
+    };
+
+    document.getElementById('quoteEditId').value = base.id || '';
+    document.getElementById('quoteModalHeading').textContent = existing ? `Edit Quotation (${base.number})` : 'New Quotation — Single-Page Full-Line Editor';
+    document.getElementById('qCompName').value = base.companyName || '';
+    document.getElementById('qCompEmail').value = base.companyEmail || '';
+    document.getElementById('qCompMob').value = base.companyMob || '';
+    document.getElementById('qCompCr').value = base.companyCr || '';
+    document.getElementById('qCompVat').value = base.companyVat || '';
+    document.getElementById('qCompAddr').value = base.companyAddr || '';
+    document.getElementById('qCompAc').value = base.companyAc || '';
+
+    document.getElementById('qCustomerName').value = base.customer || '';
+    document.getElementById('qFileNumber').value = base.number || '';
+    document.getElementById('qDateText').value = base.dateText || '';
+    document.getElementById('qClientCr').value = base.clientCr || '';
+    document.getElementById('qClientVat').value = base.clientVat || '';
+    document.getElementById('qClientMob').value = base.clientMob || '';
+    document.getElementById('qDocTitleLabel').value = base.docTitleLabel || 'Quotation';
+
+    document.getElementById('qApplyVat').checked = base.applyVat !== false;
+    document.getElementById('qReceivedAmount').value = base.receivedAmount || 0;
+    document.getElementById('qAmountWords').value = base.amountWords || '';
+    document.getElementById('qNoteLine').value = base.noteLine || '';
+
+    document.getElementById('qPaymentTerm').value = base.paymentTerm || '';
+    document.getElementById('qDurationTerm').value = base.durationTerm || '';
+    document.getElementById('qWorkplaceTerm').value = base.workplaceTerm || '';
+    document.getElementById('qWarrantyTerm').value = base.warrantyTerm || '';
+
+    const catSel = document.getElementById('qCatalogPick');
+    catSel.innerHTML = `<option value="">+ Quick Add from Catalog...</option>` + appState.items.map(i => `<option value="${i.id}">${i.name.slice(0, 42)}</option>`).join('');
+
+    qDraftLines = JSON.parse(JSON.stringify(base.items || []));
+    qDraftExtraTerms = JSON.parse(JSON.stringify(base.extraTerms || []));
+    renderQuoteLinesEditor();
+    renderQuoteExtraTermsEditor();
+    recalcQuoteSummary();
+    openModal('quotationEditorModal');
+  }
+
+  function clearQuotationEditableFields() {
+    ['qCustomerName', 'qFileNumber', 'qClientCr', 'qClientVat', 'qClientMob', 'qAmountWords', 'qNoteLine', 'qPaymentTerm', 'qDurationTerm', 'qWorkplaceTerm', 'qWarrantyTerm'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('qReceivedAmount').value = '0';
+    qDraftLines = [{ desc: '', qty: '', price: '' }];
+    qDraftExtraTerms = [''];
+    renderQuoteLinesEditor();
+    renderQuoteExtraTermsEditor();
+    recalcQuoteSummary();
+    showToast('All Quotation fields cleared for new entry!');
+  }
+
+  function addQuoteLine() {
+    qDraftLines.push({ desc: '', qty: '', price: '' });
+    renderQuoteLinesEditor();
+  }
+
+  function addItemToQuoteLines() {
+    const sel = document.getElementById('qCatalogPick');
+    const item = appState.items.find(i => i.id === sel.value);
+    if (item) {
+      if (qDraftLines.length === 1 && !qDraftLines[0].desc) qDraftLines = [];
+      qDraftLines.push({ desc: item.name, qty: 1, price: item.price });
+      renderQuoteLinesEditor();
+      recalcQuoteSummary();
+    }
+    sel.value = '';
+  }
+
+  function renderQuoteLinesEditor() {
+    const tbody = document.getElementById('quoteLinesTbody');
+    tbody.innerHTML = qDraftLines.map((row, idx) => {
+      const q = parseFloat(row.qty) || 0;
+      const p = parseFloat(row.price) || 0;
+      const amt = q * p;
+      return `
+        <tr>
+          <td class="p-2"><input type="text" value="${escapeAttr(row.desc)}" oninput="qDraftLines[${idx}].desc=this.value" class="w-full border rounded px-2.5 py-1.5" placeholder="Item description..."></td>
+          <td class="p-2"><input type="text" value="${escapeAttr(row.qty)}" oninput="qDraftLines[${idx}].qty=this.value; recalcQuoteSummary(); document.getElementById('qAmt-${idx}').textContent=((parseFloat(this.value)||0)*(parseFloat(qDraftLines[${idx}].price)||0)||'');" class="w-full border rounded px-2 py-1.5 text-center" placeholder="QTY"></td>
+          <td class="p-2"><input type="text" value="${escapeAttr(row.price)}" oninput="qDraftLines[${idx}].price=this.value; recalcQuoteSummary(); document.getElementById('qAmt-${idx}').textContent=((parseFloat(qDraftLines[${idx}].qty)||0)*(parseFloat(this.value)||0)||'');" class="w-full border rounded px-2 py-1.5 text-right" placeholder="PRICE"></td>
+          <td id="qAmt-${idx}" class="p-2 text-right font-bold text-gray-800">${amt ? amt.toFixed(2) : ''}</td>
+          <td class="p-2 text-center"><button type="button" onclick="qDraftLines.splice(${idx},1); renderQuoteLinesEditor(); recalcQuoteSummary();" class="text-rose-600"><i class="fas fa-times"></i></button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function addQuoteTermLine() {
+    qDraftExtraTerms.push('');
+    renderQuoteExtraTermsEditor();
+  }
+
+  function renderQuoteExtraTermsEditor() {
+    document.getElementById('qExtraTermsList').innerHTML = qDraftExtraTerms.map((term, i) => `
+      <div class="flex items-center gap-2">
+        <input type="text" value="${escapeAttr(term)}" oninput="qDraftExtraTerms[${i}]=this.value" class="flex-1 border rounded px-2.5 py-1 text-xs" placeholder="Term / condition line...">
+        <button type="button" onclick="qDraftExtraTerms.splice(${i},1); renderQuoteExtraTermsEditor();" class="text-rose-500 text-xs px-2"><i class="fas fa-trash"></i></button>
+      </div>
+    `).join('');
+  }
+
+  function recalcQuoteSummary() {
+    const temp = {
+      type: 'Quotation',
+      items: qDraftLines,
+      applyVat: document.getElementById('qApplyVat').checked,
+      receivedAmount: document.getElementById('qReceivedAmount').value
+    };
+    const { subtotal, vat, total, balance } = calcDocTotals(temp);
+    document.getElementById('qSubtotalDisplay').textContent = subtotal.toFixed(2) + ' SR';
+    document.getElementById('qVatDisplay').textContent = vat.toFixed(2) + ' SR';
+    document.getElementById('qGrandTotalDisplay').textContent = total.toFixed(2) + ' SR';
+    document.getElementById('qBalanceAmount').value = balance.toFixed(2) + ' Riyal';
+  }
+
+  function saveQuotationDocument() {
+    const editId = document.getElementById('quoteEditId').value;
+    const customer = document.getElementById('qCustomerName').value.trim() || 'Customer';
+
+    if (customer && !appState.customers.some(c => c.name === customer)) {
+      appState.customers.unshift({
+        id: 'c-' + Date.now(),
+        name: customer,
+        phone: document.getElementById('qClientMob').value.replace(/^MOB\s*#/i, '').trim(),
+        cr: document.getElementById('qClientCr').value.replace(/^CR-/i, '').trim(),
+        vat: document.getElementById('qClientVat').value.replace(/^VAT\s*NO-/i, '').trim(),
+        city: 'Al Khobar'
+      });
+    }
+
+    const obj = {
+      id: editId || 'q-' + Date.now(),
+      type: 'Quotation',
+      companyName: document.getElementById('qCompName').value,
+      companyEmail: document.getElementById('qCompEmail').value,
+      companyMob: document.getElementById('qCompMob').value,
+      companyCr: document.getElementById('qCompCr').value,
+      companyVat: document.getElementById('qCompVat').value,
+      companyAddr: document.getElementById('qCompAddr').value,
+      companyAc: document.getElementById('qCompAc').value,
+      docTitleLabel: document.getElementById('qDocTitleLabel').value || 'Quotation',
+      number: document.getElementById('qFileNumber').value.trim(),
+      dateText: document.getElementById('qDateText').value.trim(),
+      date: new Date().toISOString().slice(0, 10),
+      customer,
+      clientCr: document.getElementById('qClientCr').value,
+      clientVat: document.getElementById('qClientVat').value,
+      clientMob: document.getElementById('qClientMob').value,
+      applyVat: document.getElementById('qApplyVat').checked,
+      receivedAmount: parseFloat(document.getElementById('qReceivedAmount').value) || 0,
+      amountWords: document.getElementById('qAmountWords').value,
+      noteLine: document.getElementById('qNoteLine').value,
+      paymentTerm: document.getElementById('qPaymentTerm').value,
+      durationTerm: document.getElementById('qDurationTerm').value,
+      workplaceTerm: document.getElementById('qWorkplaceTerm').value,
+      warrantyTerm: document.getElementById('qWarrantyTerm').value,
+      extraTerms: qDraftExtraTerms.filter(t => t.trim() !== ''),
+      items: qDraftLines.filter(r => r.desc.trim() !== '' || r.qty !== '' || r.price !== '')
+    };
+
+    if (editId) {
+      const idx = appState.documents.findIndex(d => d.id === editId);
+      if (idx !== -1) appState.documents[idx] = obj;
+    } else {
+      appState.documents.unshift(obj);
+    }
+
+    saveAppState();
+    closeModal('quotationEditorModal');
+    renderCurrentView();
+    showToast('Quotation saved!');
+  }
+
+  // =========================================================================
+  // 7. DELIVERY NOTE FULL-LINE EDITOR LOGIC
+  // =========================================================================
+  let dnDraftLines = [];
+
+  function autoFillDnCustomer() {
+    const name = document.getElementById('dnClientName').value.trim();
+    const c = appState.customers.find(x => x.name === name);
+    if (!c) return;
+    if (c.cr) document.getElementById('dnClientCr').value = 'CR-' + c.cr.replace(/^CR-/i, '');
+    if (c.vat) document.getElementById('dnClientVat').value = 'VAT No: ' + c.vat;
+    if (c.phone) document.getElementById('dnClientMob').value = 'MOB # ' + c.phone;
+  }
+
+  function openDeliveryNoteEditor(existing = null) {
+    const c = appState.company;
+    const base = existing || {
+      id: '',
+      companyName: 'ALKAYANN',
+      companyEmail: c.email,
+      companyMob: 'Mob: ' + c.phone,
+      companyCr: 'CR-' + c.cr,
+      companyVat: 'VAT: ' + c.vat,
+      companyAddr: c.address,
+      companyAc: 'AC: ' + c.iban,
+      number: '68',
+      date: new Date().toISOString().slice(0, 10),
+      dateText: 'Date: ' + new Date().toLocaleDateString('en-GB'),
+      customer: '',
+      clientCr: '',
+      clientVat: '',
+      clientMob: '',
+      orderNo: 'Order#: [PO/Qf-0788]',
+      invoiceDateText: 'Invoice Date-' + new Date().toLocaleDateString('en-GB'),
+      invoiceNoText: 'Invoice No -68',
+      orderDateText: 'Order Date-' + new Date().toLocaleDateString('en-GB'),
+      deliveryLocation: 'Delivery Location -Al Khobar',
+      finishNote: 'I JUST WANTED TO LET YOU KNOW THAT ALL WORK HAS BEEN FINISHED AS ORDERED.',
+      totalLabel: 'Total Doors',
+      totalCount: '20',
+      acceptLine: 'Received the goods in proper condition and in accordance with the terms of the PO',
+      receiverTitle: 'ACCEPT AND SIGN IT. Receivers Details',
+      receiverName: 'Name',
+      receiverDate: 'Date',
+      receiverMobile: 'Mobile',
+      receiverStamp: 'Stamp & sing.',
+      items: [{ desc: '', price: '', qty: '' }]
+    };
+
+    document.getElementById('dnEditId').value = base.id || '';
+    document.getElementById('dnModalHeading').textContent = existing ? `Edit Delivery Note (${base.number})` : 'New Delivery Note — Single-Page Full-Line Editor';
+    document.getElementById('dnCompName').value = base.companyName || '';
+    document.getElementById('dnCompEmail').value = base.companyEmail || '';
+    document.getElementById('dnCompMob').value = base.companyMob || '';
+    document.getElementById('dnCompCr').value = base.companyCr || '';
+    document.getElementById('dnCompVat').value = base.companyVat || '';
+    document.getElementById('dnCompAddr').value = base.companyAddr || '';
+    document.getElementById('dnCompAc').value = base.companyAc || '';
+
+    document.getElementById('dnClientName').value = base.customer || '';
+    document.getElementById('dnClientCr').value = base.clientCr || '';
+    document.getElementById('dnClientVat').value = base.clientVat || '';
+    document.getElementById('dnClientMob').value = base.clientMob || '';
+    document.getElementById('dnDate').value = base.dateText || '';
+    document.getElementById('dnOrderNo').value = base.orderNo || '';
+    document.getElementById('dnInvDate').value = base.invoiceDateText || '';
+    document.getElementById('dnInvNo').value = base.invoiceNoText || '';
+    document.getElementById('dnOrderDate').value = base.orderDateText || '';
+    document.getElementById('dnDeliveryLocation').value = base.deliveryLocation || '';
+
+    document.getElementById('dnFinishNote').value = base.finishNote || '';
+    document.getElementById('dnTotalLabel').value = base.totalLabel || 'Total Doors';
+    document.getElementById('dnTotalCount').value = base.totalCount || '';
+    document.getElementById('dnAcceptLine').value = base.acceptLine || '';
+    document.getElementById('dnReceiverTitle').value = base.receiverTitle || '';
+    document.getElementById('dnReceiverName').value = base.receiverName || '';
+    document.getElementById('dnReceiverDate').value = base.receiverDate || '';
+    document.getElementById('dnReceiverMobile').value = base.receiverMobile || '';
+    document.getElementById('dnReceiverStamp').value = base.receiverStamp || '';
+
+    dnDraftLines = JSON.parse(JSON.stringify(base.items || []));
+    renderDnLinesEditor();
+    openModal('deliveryEditorModal');
+  }
+
+  function clearDeliveryEditableFields() {
+    ['dnClientName', 'dnClientCr', 'dnClientVat', 'dnClientMob', 'dnOrderNo', 'dnInvDate', 'dnInvNo', 'dnOrderDate', 'dnDeliveryLocation', 'dnFinishNote', 'dnTotalCount', 'dnAcceptLine'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    dnDraftLines = [{ desc: '', price: '', qty: '' }];
+    renderDnLinesEditor();
+    showToast('All Delivery Note fields cleared!');
+  }
+
+  function addDnLine() {
+    dnDraftLines.push({ desc: '', price: '', qty: '' });
+    renderDnLinesEditor();
+  }
+
+  function renderDnLinesEditor() {
+    document.getElementById('dnLinesTbody').innerHTML = dnDraftLines.map((row, idx) => `
+      <tr>
+        <td class="p-2"><input type="text" value="${escapeAttr(row.desc)}" oninput="dnDraftLines[${idx}].desc=this.value" class="w-full border rounded px-2.5 py-1.5" placeholder="Description of goods..."></td>
+        <td class="p-2"><input type="text" value="${escapeAttr(row.price)}" oninput="dnDraftLines[${idx}].price=this.value" class="w-full border rounded px-2 py-1.5 text-right" placeholder="Price"></td>
+        <td class="p-2"><input type="text" value="${escapeAttr(row.qty)}" oninput="dnDraftLines[${idx}].qty=this.value" class="w-full border rounded px-2 py-1.5 text-center" placeholder="Quantity"></td>
+        <td class="p-2 text-center"><button type="button" onclick="dnDraftLines.splice(${idx},1); renderDnLinesEditor();" class="text-rose-600"><i class="fas fa-times"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  function saveDeliveryNoteDocument() {
+    const editId = document.getElementById('dnEditId').value;
+    const customer = document.getElementById('dnClientName').value.trim() || 'Client';
+    const invNoField = document.getElementById('dnInvNo').value.trim();
+
+    const obj = {
+      id: editId || 'dn-' + Date.now(),
+      type: 'Delivery Note',
+      companyName: document.getElementById('dnCompName').value,
+      companyEmail: document.getElementById('dnCompEmail').value,
+      companyMob: document.getElementById('dnCompMob').value,
+      companyCr: document.getElementById('dnCompCr').value,
+      companyVat: document.getElementById('dnCompVat').value,
+      companyAddr: document.getElementById('dnCompAddr').value,
+      companyAc: document.getElementById('dnCompAc').value,
+      number: invNoField || document.getElementById('dnOrderNo').value.trim() || 'DN',
+      date: new Date().toISOString().slice(0, 10),
+      dateText: document.getElementById('dnDate').value,
+      customer,
+      clientCr: document.getElementById('dnClientCr').value,
+      clientVat: document.getElementById('dnClientVat').value,
+      clientMob: document.getElementById('dnClientMob').value,
+      orderNo: document.getElementById('dnOrderNo').value,
+      invoiceDateText: document.getElementById('dnInvDate').value,
+      invoiceNoText: document.getElementById('dnInvNo').value,
+      orderDateText: document.getElementById('dnOrderDate').value,
+      deliveryLocation: document.getElementById('dnDeliveryLocation').value,
+      finishNote: document.getElementById('dnFinishNote').value,
+      totalLabel: document.getElementById('dnTotalLabel').value,
+      totalCount: document.getElementById('dnTotalCount').value,
+      acceptLine: document.getElementById('dnAcceptLine').value,
+      receiverTitle: document.getElementById('dnReceiverTitle').value,
+      receiverName: document.getElementById('dnReceiverName').value,
+      receiverDate: document.getElementById('dnReceiverDate').value,
+      receiverMobile: document.getElementById('dnReceiverMobile').value,
+      receiverStamp: document.getElementById('dnReceiverStamp').value,
+      items: dnDraftLines.filter(r => r.desc.trim() !== '' || r.price !== '' || r.qty !== '')
+    };
+
+    if (editId) {
+      const idx = appState.documents.findIndex(d => d.id === editId);
+      if (idx !== -1) appState.documents[idx] = obj;
+    } else {
+      appState.documents.unshift(obj);
+    }
+
+    saveAppState();
+    closeModal('deliveryEditorModal');
+    renderCurrentView();
+    showToast('Delivery Note saved!');
+  }
+
+  // =========================================================================
+  // 8. STANDARD INVOICES EDITOR (WITH SAUDI NATIONAL ADDRESS & ZATCA QR)
+  // =========================================================================
+  let stdLines = [];
+
+  function autoFillStdCustomer() {
+    const name = document.getElementById('stdCustomerInput').value.trim();
+    const c = appState.customers.find(x => x.name === name);
+    if (!c) return;
+    document.getElementById('stdCustPhone').value = c.phone || '';
+    document.getElementById('stdCustVat').value = c.vat || '';
+    document.getElementById('stdCustCr').value = c.cr || '';
+    document.getElementById('stdCustCity').value = c.city || '';
+    document.getElementById('stdCustDistrict').value = c.district || '';
+    document.getElementById('stdCustStreet').value = c.street || '';
+    document.getElementById('stdCustBuilding').value = c.building || '';
+    document.getElementById('stdCustPostal').value = [c.postalCode, c.additionalNo].filter(Boolean).join(' / ');
+  }
+
+  function openStandardInvoiceEditor(type = 'Tax Invoice', existing = null) {
+    document.getElementById('stdEditId').value = existing ? existing.id : '';
+    document.getElementById('stdDocTitle').textContent = existing ? `Edit ${existing.number}` : `New ${type}`;
+    document.getElementById('stdTypeInput').value = existing ? existing.type : type;
+    document.getElementById('stdNumberInput').value = existing ? existing.number : `INV-2026-00${appState.documents.length + 1}`;
+    document.getElementById('stdDateInput').value = existing ? existing.date : new Date().toISOString().slice(0, 10);
+    document.getElementById('stdCustomerInput').value = existing ? existing.customer : '';
+    document.getElementById('stdPaidInput').value = existing ? (existing.paidAmount || 0) : 0;
+
+    const cd = (existing && existing.customerDetails) || {};
+    document.getElementById('stdCustPhone').value = cd.phone || '';
+    document.getElementById('stdCustVat').value = cd.vat || '';
+    document.getElementById('stdCustCr').value = cd.cr || '';
+    document.getElementById('stdCustCity').value = cd.city || '';
+    document.getElementById('stdCustDistrict').value = cd.district || '';
+    document.getElementById('stdCustStreet').value = cd.street || '';
+    document.getElementById('stdCustBuilding').value = cd.building || '';
+    document.getElementById('stdCustPostal').value = cd.postalCode || '';
+
+    stdLines = existing ? JSON.parse(JSON.stringify(existing.items)) : [{ desc: '', qty: 1, price: 0 }];
+    renderStdLines();
+    openModal('stdDocCreatorModal');
+  }
+
+  function addStdLine() {
+    stdLines.push({ desc: '', qty: 1, price: 0 });
+    renderStdLines();
+  }
+
+  function renderStdLines() {
+    document.getElementById('stdLinesTbody').innerHTML = stdLines.map((row, i) => `
+      <tr>
+        <td class="p-2"><input type="text" value="${escapeAttr(row.desc)}" oninput="stdLines[${i}].desc=this.value; recalcStd();" class="w-full border rounded px-2 py-1"></td>
+        <td class="p-2"><input type="number" step="0.01" value="${row.qty}" oninput="stdLines[${i}].qty=parseFloat(this.value)||0; recalcStd();" class="w-full border rounded px-2 py-1 text-center"></td>
+        <td class="p-2"><input type="number" step="0.01" value="${row.price}" oninput="stdLines[${i}].price=parseFloat(this.value)||0; recalcStd();" class="w-full border rounded px-2 py-1 text-right"></td>
+        <td class="p-2 text-right font-bold">${((row.qty||0)*(row.price||0)).toFixed(2)}</td>
+        <td class="p-2 text-center"><button onclick="stdLines.splice(${i},1); renderStdLines();" class="text-rose-600"><i class="fas fa-times"></i></button></td>
+      </tr>
+    `).join('');
+    recalcStd();
+  }
+
+  function recalcStd() {
+    const sub = stdLines.reduce((s, r) => s + ((r.qty || 0) * (r.price || 0)), 0);
+    const vat = sub * 0.15;
+    document.getElementById('stdSub').textContent = sub.toFixed(2) + ' SR';
+    document.getElementById('stdVat').textContent = vat.toFixed(2) + ' SR';
+    document.getElementById('stdTotal').textContent = (sub + vat).toFixed(2) + ' SR';
+  }
+
+  function saveStandardInvoice() {
+    const editId = document.getElementById('stdEditId').value;
+    const customer = document.getElementById('stdCustomerInput').value.trim() || 'Customer';
+    const customerDetails = {
+      phone: document.getElementById('stdCustPhone').value,
+      vat: document.getElementById('stdCustVat').value,
+      cr: document.getElementById('stdCustCr').value,
+      city: document.getElementById('stdCustCity').value,
+      district: document.getElementById('stdCustDistrict').value,
+      street: document.getElementById('stdCustStreet').value,
+      building: document.getElementById('stdCustBuilding').value,
+      postalCode: document.getElementById('stdCustPostal').value
+    };
+
+    if (customer && !appState.customers.some(c => c.name === customer)) {
+      appState.customers.unshift({ id: 'c-' + Date.now(), name: customer, ...customerDetails });
+    }
+
+    const obj = {
+      id: editId || 'inv-' + Date.now(),
+      type: document.getElementById('stdTypeInput').value,
+      number: document.getElementById('stdNumberInput').value.trim(),
+      date: document.getElementById('stdDateInput').value,
+      customer,
+      customerDetails,
+      applyVat: true,
+      paidAmount: parseFloat(document.getElementById('stdPaidInput').value) || 0,
+      items: stdLines.filter(r => r.desc.trim() !== '')
+    };
+
+    if (editId) {
+      const idx = appState.documents.findIndex(d => d.id === editId);
+      if (idx !== -1) appState.documents[idx] = obj;
+    } else {
+      appState.documents.unshift(obj);
+    }
+
+    saveAppState();
+    closeModal('stdDocCreatorModal');
+    renderCurrentView();
+    showToast('Invoice saved!');
+  }
+
+  // =========================================================================
+  // 9. A4 PRINT PREVIEW & ZATCA QR GENERATOR
+  // =========================================================================
+  function encodeZatcaPhase1Qr(companyName, vatNumber, dateValue, total, vat) {
+    const fields = [companyName || '', vatNumber || '', dateValue || new Date().toISOString(), Number(total || 0).toFixed(2), Number(vat || 0).toFixed(2)];
+    const bytes = [];
+    fields.forEach((value, index) => {
+      const encoded = new TextEncoder().encode(String(value));
+      bytes.push(index + 1, encoded.length, ...encoded);
+    });
+    let binary = '';
+    bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary);
+  }
+
+  function openPrintPreview(id) {
+    const doc = appState.documents.find(d => d.id === id);
+    if (!doc) return;
+    window.currentPrintDocId = id;
+
+    if (doc.type === 'Quotation') {
+      const { subtotal, vat, total, balance } = calcDocTotals(doc);
+      document.getElementById('printAreaModal').innerHTML = `
+        <div class="border-b-2 border-stone-800 pb-3 flex justify-between items-start gap-4 text-xs">
+          <div>
+            <div class="text-lg font-extrabold text-stone-900">${doc.companyName || 'AL KAYAN CARPENTRY'}</div>
+            <div>${doc.companyEmail || ''}</div>
+            <div>${doc.companyCr || ''}</div>
+            <div>${doc.companyAddr || ''}</div>
+          </div>
+          <div class="text-right space-y-0.5">
+            <div class="font-bold text-stone-900">${doc.companyMob || ''}</div>
+            <div>${doc.companyVat || ''}</div>
+            <div class="font-mono">${doc.companyAc || ''}</div>
+            <div class="font-bold pt-1">${doc.dateText || doc.date || ''}</div>
+          </div>
+        </div>
+
+        <div class="mt-3 flex justify-between items-start text-xs border-b pb-3">
+          <div class="space-y-0.5">
+            <div>${doc.clientCr || ''}</div>
+            <div>${doc.clientVat || ''}</div>
+            <div>${doc.clientMob || ''}</div>
+          </div>
+          <div class="text-right space-y-0.5">
+            <div class="text-base font-extrabold text-stone-900">${doc.docTitleLabel || 'Quotation'}</div>
+            <div class="font-mono font-bold">${doc.number || ''}</div>
+            <div class="font-bold text-base pt-1">${doc.customer || ''}</div>
+          </div>
+        </div>
+
+        <table class="w-full text-xs border-collapse border border-gray-400 mt-4">
+          <thead>
+            <tr class="bg-gray-100">
+              <th class="border border-gray-400 p-2 text-left">Item Description</th>
+              <th class="border border-gray-400 p-2 text-center w-20">QTY</th>
+              <th class="border border-gray-400 p-2 text-right w-24">PRICE</th>
+              <th class="border border-gray-400 p-2 text-right w-28">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(doc.items || []).map(r => {
+              const q = parseFloat(r.qty) || 0;
+              const p = parseFloat(r.price) || 0;
+              const amt = q * p;
+              return `
+                <tr>
+                  <td class="border border-gray-400 p-2">${r.desc || ''}</td>
+                  <td class="border border-gray-400 p-2 text-center">${r.qty || ''}</td>
+                  <td class="border border-gray-400 p-2 text-right">${r.price || ''}</td>
+                  <td class="border border-gray-400 p-2 text-right font-bold">${amt ? amt : ''}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr><td colspan="3" class="border border-gray-400 p-2 text-right font-bold">Total Amount</td><td class="border border-gray-400 p-2 text-right font-extrabold">${subtotal} Riyal</td></tr>
+            <tr><td colspan="3" class="border border-gray-400 p-2 text-right font-bold">Received amount</td><td class="border border-gray-400 p-2 text-right font-bold">${doc.receivedAmount || 0} Riyal</td></tr>
+            <tr><td colspan="3" class="border border-gray-400 p-2 text-right font-bold">Balance amount</td><td class="border border-gray-400 p-2 text-right font-extrabold">${balance} Riyal</td></tr>
+            ${doc.noteLine ? `<tr><td colspan="4" class="border border-gray-400 p-2 text-center italic">${doc.noteLine}</td></tr>` : ''}
+          </tbody>
+        </table>
+
+        <div class="mt-4 flex justify-between items-start gap-4 text-xs">
+          <div class="space-y-1">
+            <div class="font-bold text-sm">${doc.customer || ''}</div>
+            <div class="font-mono font-bold">${doc.number || ''}</div>
+            <div class="font-bold">${doc.workplaceTerm || ''}</div>
+          </div>
+          <div class="w-72 border border-gray-400 text-xs">
+            <div class="flex justify-between p-1.5 border-b border-gray-400"><span>Subtotal</span><span class="font-bold">${subtotal} SR</span></div>
+            <div class="flex justify-between p-1.5 border-b border-gray-400"><span>VAT (15%)</span><span class="font-bold">${vat} SR</span></div>
+            <div class="flex justify-between p-1.5 font-extrabold bg-gray-100"><span>Total Estimated Amount</span><span>${total} SR</span></div>
+          </div>
+        </div>
+
+        ${doc.amountWords ? `<div class="mt-2 text-xs italic font-semibold">${doc.amountWords}</div>` : ''}
+
+        <div class="mt-4 pt-3 border-t border-gray-300 text-[11px] space-y-1">
+          ${doc.paymentTerm ? `<div><strong>Payment term:</strong> ${doc.paymentTerm}</div>` : ''}
+          ${doc.durationTerm ? `<div><strong>Duration Of Work:</strong> ${doc.durationTerm}</div>` : ''}
+          ${doc.workplaceTerm ? `<div><strong>Workplace:</strong> ${doc.workplaceTerm}</div>` : ''}
+          ${doc.warrantyTerm ? `<div><strong>Warranty:</strong> ${doc.warrantyTerm}</div>` : ''}
+          ${(doc.extraTerms || []).map(t => `<div>• ${t}</div>`).join('')}
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-dashed flex justify-between text-xs font-bold">
+          <div>${doc.companyName || 'Al kayan Carpentry'}</div>
+          <div>Acceptance Signature</div>
+        </div>
+      `;
+    } else if (doc.type === 'Delivery Note') {
+      document.getElementById('printAreaModal').innerHTML = `
+        <div class="border-b-2 border-stone-800 pb-3 flex justify-between items-start text-xs">
+          <div>
+            <div class="text-lg font-extrabold text-stone-900">${doc.companyName || 'ALKAYANN'}</div>
+            <div>${doc.companyEmail || ''}</div>
+            <div>${doc.companyCr || ''}</div>
+            <div>${doc.companyAddr || ''}</div>
+          </div>
+          <div class="text-right space-y-0.5">
+            <div>${doc.companyVat || ''}</div>
+            <div class="font-mono">${doc.companyAc || ''}</div>
+          </div>
+        </div>
+
+        <div class="mt-3 flex justify-between items-start text-xs border-b pb-3">
+          <div>
+            <div class="font-bold uppercase text-gray-500">CLIENT DETAILS</div>
+            <div>${doc.clientCr || ''}</div>
+            <div>${doc.clientVat || ''}</div>
+            <div>${doc.clientMob || ''}</div>
+          </div>
+          <div class="text-right"><div class="text-lg font-extrabold underline">Delivery Note</div></div>
+        </div>
+
+        <table class="w-full text-xs border-collapse border border-gray-400 mt-4">
+          <thead>
+            <tr class="bg-gray-100">
+              <th class="border border-gray-400 p-2 text-left">Description of Goods</th>
+              <th class="border border-gray-400 p-2 text-right w-24">Price</th>
+              <th class="border border-gray-400 p-2 text-center w-24">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(doc.items || []).map(r => `
+              <tr>
+                <td class="border border-gray-400 p-2">${r.desc || ''}</td>
+                <td class="border border-gray-400 p-2 text-right">${r.price || ''}</td>
+                <td class="border border-gray-400 p-2 text-center font-bold">${r.qty || ''}</td>
+              </tr>
+            `).join('')}
+            ${doc.finishNote ? `<tr><td colspan="3" class="border border-gray-400 p-2 font-semibold">${doc.finishNote}</td></tr>` : ''}
+            <tr><td colspan="2" class="border border-gray-400 p-2 font-bold">${doc.totalLabel || 'Total Doors'}</td><td class="border border-gray-400 p-2 text-center font-extrabold">${doc.totalCount || ''}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="mt-4 flex justify-between items-start gap-4 text-xs">
+          <div class="space-y-1">
+            <div class="font-bold">${doc.companyName || 'ALKAYANN'}</div>
+            <div>${doc.companyMob || ''}</div>
+            <div>${doc.dateText || ''}</div>
+            <div class="font-bold text-sm pt-1">${doc.customer || ''}</div>
+            ${doc.acceptLine ? `<div class="pt-1">${doc.acceptLine}</div>` : ''}
+          </div>
+          <div class="border border-gray-400 p-3 w-64 space-y-1.5">
+            <div class="font-bold border-b pb-1">${doc.receiverTitle || 'ACCEPT AND SIGN IT. Receivers Details'}</div>
+            <div>${doc.receiverName || 'Name'}</div>
+            <div>${doc.receiverDate || 'Date'}</div>
+            <div>${doc.receiverMobile || 'Mobile'}</div>
+            <div>${doc.receiverStamp || 'Stamp & sing.'}</div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t text-xs space-y-0.5 font-mono">
+          <div>${doc.orderNo || ''}</div>
+          <div>${doc.invoiceDateText || ''}</div>
+          <div>${doc.invoiceNoText || ''}</div>
+          <div>${doc.orderDateText || ''}</div>
+          <div class="font-sans font-bold">${doc.deliveryLocation || ''}</div>
+        </div>
+      `;
+    } else {
+      const c = appState.company;
+      const { subtotal, vat, total } = calcDocTotals(doc);
+      const cd = doc.customerDetails || {};
+      const addrLine = [cd.building, cd.street, cd.district, cd.city, cd.postalCode].filter(Boolean).join(', ');
+      document.getElementById('printAreaModal').innerHTML = `
+        <div class="border-b-2 border-stone-900 pb-3 flex justify-between items-start">
+          <div>
+            <h1 class="text-xl font-extrabold">${c.nameEn}</h1>
+            <p class="text-sm font-bold text-amber-800">${c.nameAr}</p>
+            <p class="text-xs text-gray-600">${c.address} | CR: ${c.cr} | VAT: ${c.vat}</p>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-bold text-sm uppercase bg-stone-900 text-amber-400 px-3 py-1 rounded inline-block mb-1">${doc.type}</div>
+            <div>No: <strong>${doc.number}</strong> | Date: ${doc.date}</div>
+          </div>
+        </div>
+        <div class="mt-3 text-xs border-b pb-3">
+          <div class="font-bold text-sm">Customer: ${doc.customer}</div>
+          ${addrLine ? `<div>Address (عنوان الوطني): ${addrLine}</div>` : ''}
+          <div>${cd.vat ? 'Customer VAT: ' + cd.vat : ''} ${cd.cr ? ' | CR: ' + cd.cr : ''} ${cd.phone ? ' | Mob: ' + cd.phone : ''}</div>
+        </div>
+        <table class="w-full text-xs border-collapse border border-gray-300 mt-4">
+          <thead class="bg-gray-100">
+            <tr><th class="border p-2 text-left">Description</th><th class="border p-2 text-center">QTY</th><th class="border p-2 text-right">Price</th><th class="border p-2 text-right">Amount</th></tr>
+          </thead>
+          <tbody>
+            ${(doc.items || []).map(r => `<tr><td class="border p-2">${r.desc}</td><td class="border p-2 text-center">${r.qty}</td><td class="border p-2 text-right">${Number(r.price||0).toFixed(2)}</td><td class="border p-2 text-right font-bold">${((r.qty||0)*(r.price||0)).toFixed(2)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="mt-4 flex justify-between items-center gap-4">
+          <div id="invoiceQrBox" class="border p-2 rounded"></div>
+          <div class="w-64 border p-3 space-y-1 text-xs">
+            <div class="flex justify-between"><span>Subtotal:</span><span>${subtotal.toFixed(2)} SR</span></div>
+            <div class="flex justify-between"><span>VAT (15%):</span><span>${vat.toFixed(2)} SR</span></div>
+            <div class="flex justify-between font-extrabold border-t pt-1 text-sm"><span>Total:</span><span>${total.toFixed(2)} SR</span></div>
+          </div>
+        </div>
+      `;
+      const qrBox = document.getElementById('invoiceQrBox');
+      if (qrBox && window.QRCode) {
+        const payload = encodeZatcaPhase1Qr(c.nameEn, c.vat, new Date((doc.date || new Date().toISOString().slice(0, 10)) + 'T00:00:00').toISOString(), total, vat);
+        new QRCode(qrBox, { text: payload, width: 105, height: 105 });
+      }
+    }
+
+    openModal('printPreviewWrapper');
+  }
+
+  function shareCurrentDocumentWhatsApp() {
+    const doc = appState.documents.find(d => d.id === window.currentPrintDocId);
+    if (!doc) return;
+    const msg = `Al-Kayan Carpentry (ورشة الكيان للنجارة والديكور)\n${doc.type}: ${doc.number}\nCustomer: ${doc.customer}\nPlease find our document attached.`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  }
+
+  function escapeAttr(val) {
+    return String(val ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateLoginHintText();
+  });
+</script>
+</body>
+</html>
